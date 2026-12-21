@@ -62,6 +62,9 @@ aliases="$(zsh_in_home -ic 'alias brewup brewi brews brewrm brewinfo' | cut -d= 
 check 'brew aliases exist' 'brewi brewinfo brewrm brews brewup ' "$aliases"
 check 'brewup updates then upgrades' "brewup='brew update && brew upgrade'" "$(zsh_in_home -ic 'alias brewup')"
 # shellcheck disable=SC2016 # zsh expands it
+plugins="$(zsh_in_home -ic 'print ${+functions[compdef]}${+functions[_zsh_autosuggest_start]}${+functions[_zsh_highlight]}')"
+check 'compinit and the Homebrew plugins load' 111 "$plugins"
+# shellcheck disable=SC2016 # zsh expands it
 check 'XDG_CONFIG_HOME in zsh -c' "$home/.config" "$(zsh_in_home -c 'print -r -- $XDG_CONFIG_HOME')"
 
 finish

@@ -31,8 +31,10 @@ setopt HIST_VERIFY SHARE_HISTORY APPEND_HISTORY
 setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT INTERACTIVE_COMMENTS
 setopt NO_BEEP PROMPT_SUBST
 
+# -u: Homebrew's share/ is writable by the admin group, which compinit's
+# security audit rejects (it then aborts without a terminal to ask on).
 autoload -Uz compinit
-compinit
+compinit -u
 bindkey -e
 bindkey '^[[1;3D' backward-word
 bindkey '^[[1;3C' forward-word
@@ -47,19 +49,21 @@ zstyle ':completion:*' menu select
 zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:|=* r:|=*'
 
 # Source a file only if it and every parent directory belong to root or to
-# this user and are not writable by group or others. Homebrew plugins belong
-# to this user.
+# this user and are not writable by others, nor by a group other than admin
+# (Homebrew's share/ is group-writable by admin).
 zmodload -F zsh/stat b:zstat
 _dotfiles_safe_source() {
   local file="$1" directory
-  local -a owner mode
+  local -a owner group mode
   [[ -f "$file" ]] || return 1
   directory="${file:A}"
   while true; do
     zstat -A owner +uid -- "$directory" 2>/dev/null || return 1
+    zstat -A group +gid -- "$directory" 2>/dev/null || return 1
     zstat -o -A mode +mode -- "$directory" 2>/dev/null || return 1
     [[ "$owner" == 0 || "$owner" == "$UID" ]] || return 1
-    (( (8#$mode & 8#022) == 0 )) || return 1
+    (( (8#$mode & 8#002) == 0 )) || return 1
+    (( (8#$mode & 8#020) == 0 )) || [[ "$group" == 80 || "$group" == 0 ]] || return 1
     [[ "$directory" == / ]] && break
     directory="${directory:h}"
   done
