@@ -11,7 +11,7 @@
 # PATH is set in ~/.zshenv (and ~/.zprofile) from ~/.config/zsh/path.zsh.
 typeset -U fpath
 # Completions of the Homebrew formulae.
-fpath=(/opt/homebrew/share/zsh/site-functions /opt/homebrew/share/zsh-completions $fpath)
+fpath=(/opt/homebrew/share/zsh/site-functions $fpath)
 export EDITOR="nvim"
 export VISUAL="nvim"
 export PAGER="less"
@@ -31,10 +31,8 @@ setopt HIST_VERIFY SHARE_HISTORY APPEND_HISTORY
 setopt AUTO_CD AUTO_PUSHD PUSHD_IGNORE_DUPS PUSHD_SILENT INTERACTIVE_COMMENTS
 setopt NO_BEEP PROMPT_SUBST
 
-# -u: Homebrew's share/ is writable by the admin group, which compinit's
-# security audit rejects (it then aborts without a terminal to ask on).
 autoload -Uz compinit
-compinit -u
+compinit
 bindkey -e
 bindkey '^[[1;3D' backward-word
 bindkey '^[[1;3C' forward-word
@@ -50,7 +48,8 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}' 'r:|[._-]=* r:|=*' 'l:
 
 # Source a file only if it and every parent directory belong to root or to
 # this user and are not writable by others, nor by a group other than admin
-# (Homebrew's share/ is group-writable by admin).
+# (Homebrew's Cellar, where the plugin symlinks lead, is group-writable by
+# admin).
 zmodload -F zsh/stat b:zstat
 _dotfiles_safe_source() {
   local file="$1" directory
@@ -72,7 +71,7 @@ _dotfiles_safe_source() {
 
 # fzf-tab replaces the completion menu with fzf. It must come after compinit
 # and before the plugins that wrap widgets (autosuggestions, highlighting).
-if _dotfiles_safe_source "/opt/homebrew/share/fzf-tab/fzf-tab.zsh"; then
+if _dotfiles_safe_source "/opt/homebrew/opt/fzf-tab/share/fzf-tab/fzf-tab.zsh"; then
   zstyle ':completion:*' menu no
   zstyle ':completion:*:descriptions' format '[%d]'
   zstyle ':completion:*:git-checkout:*' sort false

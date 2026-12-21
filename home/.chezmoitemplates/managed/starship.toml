@@ -2,7 +2,7 @@
 add_newline = true
 command_timeout = 500
 format = "[┌─](bold bright-black)$username$hostname$directory$git_branch$git_status$line_break[└─](bold bright-black)$character"
-right_format = "$python$nodejs$rust$golang$cmd_duration"
+right_format = "$jobs$status$python$nodejs$rust$golang$cmd_duration"
 
 [username]
 show_always = false
@@ -65,3 +65,14 @@ style = "cyan"
 success_symbol = "[❯](bold green)"
 error_symbol = "[✗](bold red)"
 vimcmd_symbol = "[❮](bold blue)"
+
+[jobs]
+symbol = "\uf013 "
+format = "[$symbol$number]($style) "
+style = "bright-red"
+
+[status]
+disabled = false
+format = "[$symbol$status]($style) "
+symbol = "\u2718 "
+style = "red"

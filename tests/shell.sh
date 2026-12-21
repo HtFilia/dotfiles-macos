@@ -56,6 +56,18 @@ for mode in -ic -lic; do
   check "zsh $mode: no duplicate entry" '' "$(printf '%s\n' "$entries" | sort | uniq -d)"
 done
 
+step 'machine-local PATH entries'
+# shellcheck disable=SC2016 # written for zsh
+printf 'path=(/opt/mybin $path)\n' >"$home/.zshenv.local"
+for mode in -ic -lic; do
+  # shellcheck disable=SC2016 # zsh expands it
+  entries="$(zsh_in_home "$mode" 'print -l $path')"
+  check "zsh $mode: .zshenv.local entry is first" /opt/mybin "$(printf '%s\n' "$entries" | head -1)"
+  check "zsh $mode: llvm still last" /opt/homebrew/opt/llvm/bin "$(printf '%s\n' "$entries" | tail -1)"
+  check "zsh $mode: managed front kept" "$home/.local/bin" "$(printf '%s\n' "$entries" | sed -n 2p)"
+done
+rm -f "$home/.zshenv.local"
+
 step 'bindings and aliases'
 check 'Ctrl-R is fzf history' 'fzf-history-widget' "$(zsh_in_home -ic 'bindkey "^R"' | awk '{print $2}')"
 aliases="$(zsh_in_home -ic 'alias brewup brewi brews brewrm brewinfo' | cut -d= -f1 | sort | tr '\n' ' ')"

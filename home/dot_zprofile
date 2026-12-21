@@ -1,4 +1,8 @@
 # Login shells: Homebrew's environment, then the PATH order again, because
-# /etc/zprofile and `brew shellenv` both reorder PATH.
+# /etc/zprofile (path_helper) and `brew shellenv` both reorder PATH.
 eval "$(/opt/homebrew/bin/brew shellenv)"
 [[ -f "$HOME/.config/zsh/path.zsh" ]] && source "$HOME/.config/zsh/path.zsh"
+# Entries ~/.zshenv.local put before the managed ones stay first.
+_dotfiles_lead=${_dotfiles_zshenv_path[(ie)$HOME/.local/bin]}
+(( _dotfiles_lead > 1 )) && path=("${(@)_dotfiles_zshenv_path[1,_dotfiles_lead-1]}" "${path[@]}")
+unset _dotfiles_lead
