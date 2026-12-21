@@ -146,6 +146,41 @@ if ((${#missing[@]})); then
 fi
 echo 'ok - docs/LOCAL-OVERRIDES.md covers every managed config'
 
+step 'Configured key bindings are typable on AZERTY'
+# The keys each configuration binds: no digit (F1…F12 excepted), none of
+# [ ] { } | \ ~. Lines are printed as tool:key. Rex position names such as
+# [Digit1] are the one allowed form. A file that does not exist yet is skipped.
+bound_keys() {
+  local f
+  f=home/.chezmoitemplates/managed/yazi-keymap.toml
+  if [[ -f $f ]]; then
+    grep -oE 'on *= *("[^"]+"|\[[^]]*\])' "$f" | grep -oE '"[^"]+"' | sed 's/^/yazi:/'
+  fi
+  f=home/dot_config/lazygit/config.yml
+  [[ -f $f ]] && sed -nE 's/^ +[A-Za-z0-9-]+: +(.+)$/lazygit:\1/p' "$f"
+  f=home/dot_config/nvim/lua/config/keymaps.lua
+  [[ -f $f ]] && sed -nE 's/^map\((\{[^}]*\}|"[^"]*"), *"([^"]+)".*/nvim:\2/p' "$f"
+  f=home/dot_config/nvim/init.lua
+  [[ -f $f ]] && sed -nE 's/^vim\.g\.map(local)?leader *= *"(.*)"$/nvim:\2/p' "$f"
+  f=home/dot_zshrc.tmpl
+  [[ -f $f ]] && { grep -oE -e "--bind '[^':]+" "$f" | sed "s/--bind '/fzf:/" || true; }
+  f=home/dot_config/rex/init.lua
+  [[ -f $f ]] && sed -nE 's/^ *(rex\.bind|p)\("([^"]+)", .*/rex:\2/p' "$f" |
+    sed -E 's/\[[A-Za-z0-9]+\]//g'
+  return 0
+}
+keys="$(bound_keys)"
+untypable="$(sed -E 's/[Ff][0-9]+//g' <<<"$keys" | grep -nE ':.*[][{}|\\~0-9]' || true)"
+if [[ -n "$untypable" ]]; then
+  printf 'not typable on AZERTY:\n'
+  while IFS=: read -r line _; do sed -n "${line}p" <<<"$keys"; done <<<"$untypable"
+  exit 1
+fi
+echo "ok - $(wc -l <<<"$keys" | tr -d ' ') bound keys"
+
+step 'Rex'
+bash tests/rex.sh
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.
