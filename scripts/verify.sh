@@ -14,6 +14,8 @@ case "${1:-}" in
     exit 1
     ;;
 esac
+# The repository this script belongs to: its data lists the parsers and plugins.
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # Rust must come from Homebrew's keg-only rustup, ahead of Homebrew's rust and
 # of anything in ~/.cargo/bin: asked of a login, interactive zsh started with
@@ -90,6 +92,30 @@ check 'bat ansi theme' bash -c 'bat --list-themes | grep -qx ansi'
 check 'Neovim meets the LazyVim minimum (0.11.2)' nvim --headless -u NONE '+lua if vim.fn.has("nvim-0.11.2") == 0 then vim.cmd("cquit 1") end' +qa
 check 'Rust toolchain installed' cargo --version
 check 'rust-analyzer component installed' rust-analyzer --version
+
+# The Treesitter parsers and the Claude Code plugins that chezmoi apply
+# installs. Their install steps only warn, so a missing one fails here. The
+# lists come from the repository's data, rendered as the run scripts render
+# them.
+render() { chezmoi --source "$root" execute-template "$1" 2>/dev/null; }
+parsers="$(render '{{ .editor.parsers | join " " }}')" || parsers=''
+check 'the Treesitter parser list renders' test -n "$parsers"
+# nvim-treesitter (main branch) builds each parser into
+# stdpath("data")/site/parser/LANG.so.
+parser_dir="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/parser"
+for lang in $parsers; do
+  check "Treesitter parser $lang installed" test -s "$parser_dir/$lang.so"
+done
+if available claude >/dev/null; then
+  plugins="$(render '{{ range $name, $on := (includeTemplate "claude/plugins.json" . | fromJson).enabledPlugins }}{{ if $on }}{{ $name }} {{ end }}{{ end }}')" || plugins=''
+  check 'the Claude Code plugin list renders' test -n "$plugins"
+  installed="$HOME/.claude/plugins/installed_plugins.json"
+  for plugin in $plugins; do
+    check "Claude Code plugin $plugin installed" jq -e --arg name "$plugin" '.plugins | has($name)' "$installed"
+  done
+else
+  printf 'skip - Claude Code plugins: claude is not on PATH\n'
+fi
 
 # Rex is downloaded by hand and puts rex on PATH in its own terminals only.
 if available rex >/dev/null; then

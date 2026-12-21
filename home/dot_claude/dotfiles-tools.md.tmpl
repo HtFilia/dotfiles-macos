@@ -141,8 +141,10 @@ stable release.
   (headless Chromium, pinned) from the dotfiles' own marketplace in
   `~/.local/share/claude-plugins`. Pyright's plugin is turned off: Pyrefly is
   the Python checker. `chezmoi apply` installs them
-  (`run_onchange_after_80-claude-plugins`); to move Playwright to a newer
-  release, change the version in its `plugin.json` there, then apply.
+  (`run_onchange_after_80-claude-plugins`); a plugin that fails to install
+  gives a warning with its log under `$TMPDIR`, and `just verify` fails until
+  it is installed. To move Playwright to a newer release, change the version
+  in its `plugin.json` there, then apply.
 
 ## Aliases and helpers in the user's terminal
 

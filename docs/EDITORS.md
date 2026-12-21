@@ -47,8 +47,13 @@ attached to a buffer.
 The same script builds the Treesitter parsers listed there with Homebrew's
 `tree-sitter-cli`, at the revisions the locked nvim-treesitter names.
 Neovim bundles the C, Lua, Markdown and Vim parsers. The script fetches the
-plugins and parsers over HTTPS, so it needs no GitHub key. A failed build
-(no network, no compiler) only warns, and the editor stays usable.
+plugins and parsers over HTTPS, so it needs no GitHub key. A failed step
+(no network, no compiler) does not stop the apply, and the editor stays
+usable: a warning names the step that failed (`Lazy! restore` or the
+parsers), the log under `$TMPDIR` that holds its output, and what to run in
+Neovim once the cause is fixed. chezmoi counts the script as run, so the next
+apply does not retry it. `just verify` fails for each parser that is
+missing.
 
 `tests/editor.sh --source`, part of `just check`, checks that Neovim reads
 the generated palette. Run without `--source` on an installed Mac, it also

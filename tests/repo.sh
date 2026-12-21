@@ -138,6 +138,10 @@ for template in home/run_onchange_after_45-editor-tools.sh.tmpl home/run_onchang
     "$(grep -qx 'export GIT_CONFIG_GLOBAL=/dev/null' <<<"$script" && echo yes || echo no)"
 done
 
+step 'Install steps that warn, and the checks that catch them'
+bash tests/run-scripts.sh
+bash tests/verify-installs.sh
+
 step 'Tool configs and local overrides'
 bash tests/local-merge.sh
 bash tests/overrides.sh --files

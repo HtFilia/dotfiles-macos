@@ -159,7 +159,8 @@ CI runs on every push and pull request, on GitHub's macOS runners (Apple
 Silicon). One job runs `tests/repo.sh`. The other installs from scratch:
 `tests/install.sh` runs [install](#install) step 2 on a clone of the tested
 commit (the runner has Homebrew), then `tests/machine.sh` runs
-`scripts/verify.sh`, applies again and expects no change, tries
+`scripts/verify.sh`, which also fails for a missing Treesitter parser or
+Claude Code plugin, applies again and expects no change, tries
 `chezmoi update`, `chezmoi re-add` and the pre-commit hook, and checks the
 shell, the tools reference, the local overrides and the language servers.
 `tests/install.sh` (`just test`) changes the machine it runs on, so it
