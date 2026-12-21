@@ -1,0 +1,195 @@
+{{- $tree := .chezmoi.workingTree -}}
+# Tools on this machine
+
+chezmoi writes this file on every apply, for this Mac (Apple Silicon,
+Homebrew in `/opt/homebrew`). Its source is
+`{{ $tree }}/home/dot_claude/dotfiles-tools.md.tmpl`; change that, not this
+file.
+
+## Shell
+
+- The user's interactive shell is zsh with the managed `~/.zshrc`, in the Rex
+  terminal.
+- Claude Code sets `CLAUDECODE=1`, and `~/.zshrc` then skips the aliases that
+  replace standard commands. In the Bash tool, `ls`, `cat`, `cd`, `grep`, `fd`
+  and `find` behave as their own documentation says. Call the modern tools
+  below by their own names.
+- In the user's own terminal those aliases are active (table at the end):
+  pasted `ls` or `ll` output comes from eza, `cat` output from bat.
+- The commands are macOS's BSD ones: `sed -i` needs a suffix argument
+  (`sed -i ''`), `date` has no `-d`, `stat` takes `-f`, not `-c`.
+- nvim, lazygit, htop, fzf, yazi, navi and gping are interactive; do not
+  start them from the Bash tool.
+- `sudo` is denied in Claude Code's settings; ask the user to run it.
+
+## Search, files and data
+
+| Need | Command | Notes |
+|---|---|---|
+| Search file contents | `rg` | Respects `.gitignore`. Interactive zsh exports `RIPGREP_CONFIG_PATH` for `~/.config/ripgrep/config` (smart case, hidden files except `.git`, lines over 200 columns shortened), and a Claude Code started from it inherits that. Add `--max-columns=0` or `--no-config` when whole lines matter. |
+| Find files | `fd` | Respects `.gitignore`; `-H` adds hidden files, `-I` ignored ones. |
+| Show a file with highlighting | `bat` | Plain output when piped; `-pp` forces it. |
+| List directories | `eza` | `eza -la --git`, `eza --tree --level=2`. Sort with `-s modified`; `-t` means `--time` here. |
+| JSON | `jq` | |
+| YAML, TOML, XML | `yq` | mikefarah yq v4. |
+| Disk usage by directory | `dust` | |
+| Processes | `procs` | `procs NAME`, `procs --tree`, `procs --sortd mem`. `ps` stays the standard one. |
+| Benchmark commands | `hyperfine` | |
+| Syntax-aware diff | `difft A B` | Also `git dft` (difftool), `git dlg` (log), `git dshow`. |
+| GitHub | `gh` | Logged in with Git over SSH. |
+| Short command examples | `tldr` | tealdeer; pages update with `tldr --update`. |
+| Project tasks | `just` | |
+| Shell scripts | `shellcheck`, `shfmt` | |
+| Secrets in a repository | `gitleaks` | |
+| GitHub Actions workflows | `actionlint` | |
+| Clipboard | `pbcopy`, `pbpaste` | macOS's own. |
+| Open a file or URL in its app | `open` | macOS's own. |
+
+## Git
+
+- delta is the pager; output is plain when it is not a terminal.
+- Pull rebases with autostash, push creates the upstream branch, new
+  repositories start on `main`.
+- All GitHub traffic, clones and fetches included, goes over SSH
+  (`url."git@github.com:".insteadOf`), with the key `~/.ssh/config` selects
+  (`~/.ssh/github`).
+- `git lg` draws the graph, `git cleanup [BASE]` deletes branches merged into
+  BASE (default `main`). The shared settings are in `~/.config/git/config`;
+  `~/.gitconfig` belongs to the machine (identity, `git config --global`)
+  and chezmoi never changes it.
+- difftastic: `git dft`, `git dlg` and `git dshow` show diffs by syntax
+  (`~/.config/git/difftastic`); plain `git diff` still goes through delta.
+
+## Languages and builds
+
+The rule: Python is managed by uv; every other language is on its latest
+stable release.
+
+- Python: `uv` and `uvx`. Use `uv run`, `uv add` and `uv venv`; each project
+  has its own virtualenv with the Python it asks for, which uv downloads. Do
+  not `pip install` anywhere (Claude Code's settings deny it).
+- Rust: rustup's stable toolchain in `~/.rustup` and `~/.cargo` (`cargo`,
+  `rustc`). rustup's own directory and `~/.cargo/bin` come before Homebrew
+  on `PATH`, so Homebrew's `rust` formula is shadowed. `rustup update`
+  upgrades it.
+- Node.js: Homebrew's `node` (the latest release) and `npm`.
+- Go: `go`, with binaries in `~/go/bin`.
+- C and C++: Apple's clang (Command Line Tools) is the default compiler, with
+  its clangd. Homebrew's LLVM, last on `PATH`, adds clang-format and
+  clang-tidy. `cmake`, `ninja`; `lldb`, macOS's debugger.
+- Upgrades: `brew upgrade` and `rustup update`. Nothing upgrades by itself.
+
+## Editors and terminal
+
+- Neovim with LazyVim is `$EDITOR`. Its language servers are on PATH:
+  `pyrefly`, `ruff`, `bash-language-server`, `typescript-language-server`,
+  `rust-analyzer` and `clangd`. Versions are pinned under `editor` in
+  `{{ $tree }}/home/.chezmoidata/editor.yaml`:
+  {{- range $i, $tool := concat .editor.uv .editor.npm }}{{ if $i }},{{ end }} `{{ $tool }}`{{ end }}.
+- Rex is the terminal and its multiplexer (sessions, windows, blocks). Its
+  config is `~/.config/rex/init.lua`, with the prefix `ctrl+a`. The `rex`
+  command controls it from a Rex shell; `~/.claude/skills/rex`, written by
+  `rex skill setup`, describes it and is not managed by the dotfiles.
+- Rex adds a `SessionStart` hook to `~/.claude/settings.json`, which reports
+  Claude Code's state to Rex's activity sidebar; the settings merge keeps it.
+
+## Packages and dotfiles
+
+- Homebrew installs packages from
+  `{{ $tree }}/Brewfile`. To add a tool for good, add
+  a line there and run `chezmoi apply`; `brew bundle --no-upgrade` installs
+  only what is missing. Nothing here uninstalls a package.
+- chezmoi manages the dotfiles. Edit the sources in
+  `{{ $tree }}/home` (`.tmpl` files are templates), check with
+  `chezmoi diff`, deploy with `chezmoi apply`.
+- A file a tool rewrote in place (Rex's `init.lua`, Neovim's
+  `lazy-lock.json`) shows up in `chezmoi diff`, and the next apply undoes the
+  change; `chezmoi re-add FILE` keeps it.
+- Settings for this machine only go in local files, which chezmoi never
+  writes: `~/.zshrc.settings`, `~/.zshrc.local`, `~/.zshenv.local`,
+  `~/.gitconfig` or `~/.gitconfig.local`, `~/.ssh/config.local`,
+  `~/.config/rex/local.lua`, `~/.config/nvim/lua/config/local.lua` and
+  `~/.config/nvim/lua/plugins/local.lua`,
+  `~/.config/lazygit/config.local.yml`, and `NAME.local.EXT` beside the
+  Starship, ripgrep, yazi, navi and tealdeer configs. `chezmoi apply` merges
+  the last group, so run it after editing one. Never edit a managed file for
+  a machine-only change: the next apply reverts it. The full table is in
+  `{{ $tree }}/docs/LOCAL-OVERRIDES.md`.
+- Claude Code's `~/.claude/settings.json` is merged on apply: the dotfiles'
+  keys (`home/.chezmoitemplates/claude/settings.json`), then
+  `~/.claude/settings.machine.json`, win over what Claude Code and Rex wrote
+  themselves; the machine file's lists are added to the dotfiles' lists. Put
+  a lasting setting in one of those two, not in `settings.json`: a rule added
+  there to a list the dotfiles set is dropped on the next apply.
+- Claude Code hook (`~/.claude/hooks/git-gate.py`): it blocks a `git commit`
+  when gitleaks finds a secret in the uncommitted changes or the
+  repository's `just check` fails, and asks before a push outside
+  `~/.claude/push-allowed`, to a fork, a force-push of the default branch, or
+  a merge into it whose branch CI has not passed. A blocked commit says why:
+  fix that, don't work around it.
+- The language rules in `~/.claude/rules/` and the skills `plan-milestones`
+  and `new-project` come from the dotfiles' `home/dot_claude/`; edit them
+  there.
+- Claude Code plugins: rust-analyzer, TypeScript and Context7 (official
+  marketplace), Pyrefly's language server and Playwright's MCP server
+  (headless Chromium, pinned) from the dotfiles' own marketplace in
+  `~/.local/share/claude-plugins`. Pyright's plugin is turned off: Pyrefly is
+  the Python checker. `chezmoi apply` installs them
+  (`run_onchange_after_80-claude-plugins`); to move Playwright to a newer
+  release, change the version in its `plugin.json` there, then apply.
+
+## Aliases and helpers in the user's terminal
+
+This section is the reference for every alias and helper the managed
+`~/.zshrc` defines. Many exist only when their tool is installed.
+`command NAME` or `\NAME` runs the original command.
+
+| Typed | Runs |
+|---|---|
+| `ls`, `ll`, `la` | eza with icons and directories first; `ll` and `la` add a header, Git status and ISO dates |
+| `tree`, `lt`, `ltt` | `eza --tree`, at any depth, two or three levels |
+| `cat` | `bat --paging=never --style=plain`: highlighted, and unchanged when piped |
+| `cd` | zoxide's `z`; `zi` picks a directory interactively |
+| `..`, `...`, `....`, `-` | parent directories; the previous directory |
+| `mkd`, `mkcd DIR` | `mkdir -p`; create a directory and enter it |
+| `vi`, `vim` | `nvim` |
+| `top` | `htop` |
+| `fd` | `fd --hidden --exclude .git` |
+| `grep`, `diff` | the same command with colour |
+| `df`, `du` | human-readable sizes |
+| `helpme` | `tldr` |
+| `g`, `gs`, `ga`, `gaa` | `git`; `status -sb` (shadows Ghostscript: `command gs`); `add`; `add --all` |
+| `gc`, `gcm`, `gca` | `git commit`; `commit -m`; `commit --amend` |
+| `gco`, `gcb`, `gb` | `git checkout`; `checkout -b`; `branch` |
+| `gp`, `gpl`, `gf`, `gfa` | `git push`; `pull`; `fetch`; `fetch --all --prune` |
+| `gl`, `gll`, `gd`, `gds` | `git log --oneline --graph --decorate` (`--all` for `gll`); `diff`; `diff --staged` |
+| `gst`, `gstp`, `gstl` | `git stash`; `stash pop`; `stash list` |
+| `grb`, `grbi`, `gcp` | `git rebase`; `rebase -i`; `cherry-pick` |
+| `grs`, `grss`, `grt` | `git restore`; `restore --staged`; `rev-parse --show-toplevel` |
+| `lg`, `ai`, `air` | LazyGit; Claude; Claude resuming a session |
+| `uvr`, `uvs`, `uva`, `uvp`, `pyi`, `pyls` | `uv run`, `sync`, `add`, `pip`, `pip install`, `pip list` |
+| `brewup`, `brewi`, `brews`, `brewrm`, `brewinfo` | `brew update && brew upgrade`; `brew install`, `search`, `uninstall`, `info` |
+| `reload`, `zshconfig`, `nvimconfig`, `dotfiles` | `exec zsh`; edit `~/.zshrc`; edit `~/.config/nvim`; `chezmoi cd` |
+| `y` | yazi; quitting with `q` moves the shell to yazi's last directory, `Q` quits without moving |
+| `Ctrl+G` | navi cheat sheets (`~/.local/share/navi/cheats/dotfiles`), or completes the command being typed |
+| `Tab` | fzf-tab: completion in fzf with previews; `<` and `>` switch groups |
+
+`DOTFILES_ENABLE_COMMAND_OVERRIDES=1` in `~/.zshrc.settings` also maps `less`
+to bat, `grep` to rg, `find` to fd and `mkdir` to `mkdir -p`.
+
+| Helper | Does |
+|---|---|
+| `fe`, `fcd` | pick a file with fzf and edit it; pick a directory and enter it |
+| `frg PATTERN` | search contents with ripgrep, pick a match, open `$EDITOR` at that line |
+| `fga` | pick changed or untracked files, with a diff preview, and stage them |
+| `fh [QUERY]` | pick a history line and put it on the prompt for editing |
+| `fkill [SIGNAL]` | pick processes and signal them, TERM by default |
+| `psg QUERY` | search the running processes |
+| `groot`, `gclone URL [DIR]` | enter the repository root; clone and enter |
+| `gwip`, `gunwip` | commit everything as a timestamped WIP; undo only such a commit |
+| `extract ARCHIVE` | unpack with the matching tool (rar and 7z need theirs installed) |
+| `serve [PORT] [ADDRESS]` | `python3 -m http.server`, on localhost:8000 by default |
+| `activate` | source `.venv` or `venv` |
+
+The file pickers pass names NUL-delimited, so spaces and colons are safe.
+`fe` and `frg` expect `$EDITOR` to name a program, not a command with flags.

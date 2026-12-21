@@ -208,6 +208,23 @@ check 'the git gate is deployed executable' yes "$([[ -x $claude_home/.claude/ho
 check 'the dotfiles marketplace is deployed' yes "$([[ -f $claude_home/.local/share/claude-plugins/.claude-plugin/marketplace.json ]] && echo yes || echo no)"
 rm -rf "$claude_home"
 
+step 'Documentation'
+check 'the README install block is brew, then chezmoi' $'brew install chezmoi\nchezmoi init --apply file:///src' \
+  "$(tests/readme-install.sh macos file:///src)"
+docs=(README.md CLAUDE.md docs/*.md .claude/skills/*/SKILL.md home/dot_claude/dotfiles-tools.md.tmpl)
+# Relative links name files that exist.
+broken=()
+for doc in "${docs[@]}"; do
+  while IFS= read -r target; do
+    case "$target" in http://* | https://* | mailto:* | '#'*) continue ;; esac
+    [[ -e "$(dirname "$doc")/${target%%#*}" ]] || broken+=("$doc: $target")
+  done < <(grep -oE '\]\([^) ]+\)' "$doc" | sed -E 's/^\]\(//; s/\)$//')
+done
+check 'every relative link resolves' '' "${broken[*]-}"
+# The guides describe this Mac, not the tools it does not use.
+check 'the guides name no tool this Mac does not use' '' \
+  "$(grep -n -i -E '\b(atuin|direnv|fnm|nvm|pyenv|mise|tmux|kitty|dnf)\b|\bapt(-get)?\b|KITTY_|wl-copy|xclip|/proc/' "${docs[@]}" || true)"
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.
