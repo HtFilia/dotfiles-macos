@@ -39,7 +39,7 @@ There are three ways a local file takes effect:
 | Starship | `~/.config/starship.local.toml` | Merged on apply |
 | ripgrep | `~/.config/ripgrep/config.local`: its flags follow the managed ones | Merged on apply |
 | yazi | `~/.config/yazi/yazi.local.toml`, `theme.local.toml`, `keymap.local.toml`: local keymaps come before the managed ones | Merged on apply |
-| navi | `~/.config/navi/config.local.yaml` | Merged on apply |
+| navi | `~/.config/navi/config.local.yaml`; `NAVI_PATH` (set in `~/.zshenv`) replaces navi's default cheat directory, so cheats from `navi repo add` do not show: add directories with `export NAVI_PATH="$NAVI_PATH:DIR"` in `~/.zshenv.local` (`:` separates paths) | Merged on apply; `NAVI_PATH` read by the tool |
 | tealdeer | `~/.config/tealdeer/config.local.toml` | Merged on apply |
 | htop | `~/.config/htop/htoprc` itself | The machine's own file: deployed once |
 
