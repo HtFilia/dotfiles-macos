@@ -103,6 +103,49 @@ check 'colorscheme is kiln-calm' yes "$(contains "$(cat home/dot_config/nvim/lua
 step 'Git and SSH'
 bash tests/git-ssh.sh
 
+step 'Tool configs and local overrides'
+bash tests/local-merge.sh
+bash tests/overrides.sh --files
+
+step 'Local override files cannot be committed'
+for path in home/dot_zshrc.local home/dot_zshrc.settings home/dot_zshenv.local home/dot_gitconfig.local \
+  home/private_dot_ssh/private_config.local \
+  home/dot_config/nvim/lua/config/local.lua home/dot_config/nvim/lua/plugins/local.lua \
+  home/dot_config/starship.local.toml home/dot_config/ripgrep/config.local \
+  home/dot_config/lazygit/config.local.yml home/dot_config/navi/config.local.yaml \
+  home/dot_config/tealdeer/config.local.toml home/dot_config/yazi/yazi.local.toml \
+  home/dot_config/yazi/theme.local.toml home/dot_config/yazi/keymap.local.toml; do
+  git check-ignore -q "$path" || {
+    printf 'not ignored: %s\n' "$path"
+    exit 1
+  }
+done
+echo 'ok - .gitignore covers every local override file'
+
+step 'Every managed config has a machine-local override'
+# Each deployed config, under ~/.config or directly in ~, needs a row in
+# docs/LOCAL-OVERRIDES.md naming its path. ~/.local and ~/.claude hold data
+# and generated references, not settings.
+target_name() { sed -E 's/(^|\/)(create_|private_|executable_|modify_|empty_)+/\1/g; s/(^|\/)dot_/\1./g; s/\.tmpl$//' <<<"$1"; }
+missing=()
+for source in home/dot_config/* home/dot_* home/private_dot_* home/create_*dot_*; do
+  [[ -e "$source" ]] || continue
+  case "$source" in home/dot_config | home/dot_local | home/dot_claude) continue ;; esac
+  target="$(target_name "${source#home/}")"
+  [[ "$target" == .ssh ]] && target=.ssh/config
+  # A single file under ~/.config matches its local file too (starship.toml,
+  # starship.local.toml).
+  [[ "$target" == .config/*.* ]] && target="${target%.*}"
+  tilde='~'
+  documented="$tilde/$target"
+  grep -qF "$documented" docs/LOCAL-OVERRIDES.md || missing+=("$documented")
+done
+if ((${#missing[@]})); then
+  printf 'no row in docs/LOCAL-OVERRIDES.md for: %s\n' "${missing[@]}"
+  exit 1
+fi
+echo 'ok - docs/LOCAL-OVERRIDES.md covers every managed config'
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.

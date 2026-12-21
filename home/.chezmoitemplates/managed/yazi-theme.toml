@@ -1,0 +1,64 @@
+# Kiln Calm accents over yazi's default theme. The rest of the default theme
+# uses the terminal's ANSI colours, which the terminal maps to Kiln Calm.
+
+[mgr]
+cwd            = { fg = "magenta", bold = true }
+find_keyword   = { fg = "yellow", bold = true, underline = true }
+find_position  = { fg = "lightred", bold = true }
+border_symbol  = "│"
+border_style   = { fg = "darkgray" }
+
+[tabs]
+active   = { fg = "black", bg = "magenta", bold = true }
+inactive = { fg = "darkgray", bg = "black" }
+
+[mode]
+normal_main = { fg = "black", bg = "magenta", bold = true }
+normal_alt  = { fg = "magenta", bg = "black" }
+select_main = { fg = "black", bg = "green", bold = true }
+select_alt  = { fg = "green", bg = "black" }
+unset_main  = { fg = "black", bg = "red", bold = true }
+unset_alt   = { fg = "red", bg = "black" }
+
+[indicator]
+parent  = { fg = "reset", bg = "black" }
+current = { fg = "reset", bg = "black", bold = true }
+preview = { underline = true }
+
+[status]
+perm_sep   = { fg = "darkgray" }
+perm_type  = { fg = "green" }
+perm_read  = { fg = "yellow" }
+perm_write = { fg = "red" }
+perm_exec  = { fg = "cyan" }
+progress_normal = { fg = "green", bg = "black" }
+progress_error  = { fg = "yellow", bg = "red" }
+
+[which]
+border = { fg = "magenta" }
+cand   = { fg = "cyan" }
+rest   = { fg = "darkgray" }
+desc   = { fg = "lightred" }
+
+[input]
+border = { fg = "magenta" }
+
+[confirm]
+border = { fg = "magenta" }
+title  = { fg = "magenta" }
+
+[pick]
+border = { fg = "magenta" }
+active = { fg = "lightred", bold = true }
+
+[cmp]
+border = { fg = "magenta" }
+
+[tasks]
+border  = { fg = "magenta" }
+hovered = { fg = "lightred", bold = true }
+
+[help]
+border  = { fg = "magenta" }
+chord   = { fg = "cyan" }
+hovered = { fg = "reset", bg = "black", bold = true }

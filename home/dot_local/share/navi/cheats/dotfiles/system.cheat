@@ -1,0 +1,13 @@
+% system, macos
+
+# Show which process listens on a port
+lsof -nP -iTCP:<port> -sTCP:LISTEN
+
+# Ping a host as a graph
+gping <host>
+
+# Show processes as a tree
+procs --tree
+
+# Show processes using the most memory
+procs --sortd mem | head -20
