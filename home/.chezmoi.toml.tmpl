@@ -1,0 +1,11 @@
+{{- /* One machine, no questions: `chezmoi init` prompts for nothing. */ -}}
+{{- if or (ne .chezmoi.os "darwin") (ne .chezmoi.arch "arm64") -}}
+{{-   fail "this repository installs one Apple Silicon Mac (darwin/arm64)" -}}
+{{- end -}}
+[diff]
+    command = "delta"
+    args = ["--paging", "never"]
+
+[merge]
+    command = "nvim"
+    args = ["-d"]

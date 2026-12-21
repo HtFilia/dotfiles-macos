@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Repository-wide checks: chezmoi config, workflow lint, secret scan,
+# ShellCheck and shfmt on the repository scripts, ShellCheck on the rendered
+# run scripts. Later tasks append their own steps.
+set -euo pipefail
+# shellcheck source=lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+cd "$root"
+
+contains() { [[ $1 == *"$2"* ]] && echo yes || echo no; }
+
+step 'chezmoi config template'
+mac='{"chezmoi":{"os":"darwin","arch":"arm64"}}'
+rendered="$(chezmoi --source "$root" execute-template --init --override-data "$mac" <home/.chezmoi.toml.tmpl)"
+check 'diff tool is delta' yes "$(contains "$rendered" 'command = "delta"')"
+check 'merge tool is nvim' yes "$(contains "$rendered" 'command = "nvim"')"
+linux='{"chezmoi":{"os":"linux","arch":"amd64"}}'
+status=0
+errors="$(chezmoi --source "$root" execute-template --init --override-data "$linux" <home/.chezmoi.toml.tmpl 2>&1 >/dev/null)" || status=$?
+check 'linux/amd64 is refused' yes "$([[ $status -ne 0 ]] && echo yes || echo no)"
+check 'the refusal says why' yes "$(contains "$errors" 'this repository installs one Apple Silicon Mac')"
+
+step 'Workflow lint'
+if compgen -G '.github/workflows/*' >/dev/null; then
+  actionlint
+else
+  echo 'skip - no workflows yet'
+fi
+
+step 'Secret scan of the whole history'
+gitleaks git --redact --no-banner
+
+step 'Repository scripts'
+# scripts/ appears with a later task.
+dirs=()
+for dir in tests scripts .githooks; do [[ -d $dir ]] && dirs+=("$dir"); done
+files=()
+while IFS= read -r file; do files+=("$file"); done < <(find "${dirs[@]}" -type f \( -name '*.sh' -o -path '.githooks/*' \))
+for file in "${files[@]}"; do
+  case "$(head -n1 "$file")" in
+    '#!/bin/sh'*) shellcheck -x -P SCRIPTDIR --shell=sh "$file" ;;
+    *) shellcheck -x -P SCRIPTDIR --shell=bash "$file" ;;
+  esac
+done
+# Formatting follows .editorconfig (two spaces, indented case branches).
+shfmt -d "${dirs[@]}"
+echo 'ok - scripts pass ShellCheck and shfmt'
+
+step 'Rendered run scripts'
+mac_data='{"chezmoi":{"os":"darwin","arch":"arm64"}}'
+for template in home/run_*.tmpl; do
+  [[ -e $template ]] || continue
+  script="$(chezmoi --source "$root" execute-template --override-data "$mac_data" <"$template")"
+  [[ -n "${script//[[:space:]]/}" ]] || continue
+  case "$(head -n1 <<<"$script")" in
+    '#!/bin/sh'*) shellcheck --shell=sh - <<<"$script" ;;
+    *) shellcheck --shell=bash - <<<"$script" ;;
+  esac
+  printf 'ok - %s\n' "$template"
+done
+
+step 'The repository stands alone'
+# It is public: nothing names the private repositories around it, such as the
+# one that generates the palette files.
+if git grep -nIi 'homelab' -- . ':!tests/repo.sh'; then
+  exit 1
+fi
+echo 'ok - no reference to a private repository'
+
+finish
