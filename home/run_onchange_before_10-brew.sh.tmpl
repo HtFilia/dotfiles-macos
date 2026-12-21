@@ -1,0 +1,8 @@
+#!/bin/sh
+# Install the packages in the Brewfile. Never upgrades, never cleans up.
+# Brewfile sha256: {{ include "../Brewfile" | sha256sum }}
+set -eu
+
+brew="${DOTFILES_BREW:-/opt/homebrew/bin/brew}"
+echo "Installing missing Homebrew packages from the Brewfile"
+"$brew" bundle --no-upgrade --file="{{ .chezmoi.sourceDir }}/../Brewfile"

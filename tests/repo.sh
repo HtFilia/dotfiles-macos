@@ -59,6 +59,9 @@ for template in home/run_*.tmpl; do
   printf 'ok - %s\n' "$template"
 done
 
+step 'Brewfile'
+bash tests/brewfile.sh
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.
