@@ -34,7 +34,7 @@ There are three ways a local file takes effect:
 | Git | `~/.gitconfig.local`, included at the end of `~/.config/git/config`; `~/.gitconfig`, read after both, where `git config --global` writes | Read by the tool; `~/.gitconfig` is the machine's own file |
 | SSH | `~/.ssh/config.local`, included at the top of `~/.ssh/config`: the first value wins | Read by the tool |
 | Neovim | `~/.config/nvim/lua/plugins/local.lua`, `~/.config/nvim/lua/config/local.lua` | Read by the tool |
-| Rex | none: the theme under `~/.config/rex` is generated from the palette | None |
+| Rex | `~/.config/rex/local.lua`, loaded last by `init.lua` with `pcall(dofile, …)`: an error prints `rex: local.lua: …` and the rest of the config still loads. The theme under `~/.config/rex/themes` is generated from the palette and has no local file | Read by the tool |
 | LazyGit | `~/.config/lazygit/config.local.yml`, through `LG_CONFIG_FILE` | Read by the tool, from a shell started after the file exists |
 | Starship | `~/.config/starship.local.toml` | Merged on apply |
 | ripgrep | `~/.config/ripgrep/config.local`: its flags follow the managed ones | Merged on apply |

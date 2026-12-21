@@ -118,6 +118,7 @@ step 'Local override files cannot be committed'
 for path in home/dot_zshrc.local home/dot_zshrc.settings home/dot_zshenv.local home/dot_gitconfig.local \
   home/private_dot_ssh/private_config.local \
   home/dot_config/nvim/lua/config/local.lua home/dot_config/nvim/lua/plugins/local.lua \
+  home/dot_config/rex/local.lua \
   home/dot_config/starship.local.toml home/dot_config/ripgrep/config.local \
   home/dot_config/lazygit/config.local.yml home/dot_config/navi/config.local.yaml \
   home/dot_config/tealdeer/config.local.toml home/dot_config/yazi/yazi.local.toml \

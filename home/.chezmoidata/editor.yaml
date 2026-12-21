@@ -1,6 +1,7 @@
 # Language servers and Treesitter parsers for Neovim, installed by
 # run_onchange_after_45-editor-tools. Versions are pinned here; `just outdated`
-# reports newer ones. clangd comes from Homebrew's llvm.
+# reports newer ones. clangd is Apple's (Command Line Tools); Homebrew's llvm,
+# last on PATH, has one too.
 editor:
   # uv tool install: Pyrefly (types, navigation) and Ruff (lint, format).
   uv:

@@ -20,7 +20,8 @@ source directory is `~/.local/share/chezmoi` and the source root is `home/`
   `tests/repo.sh` lints the bindings.
 - Content in English; Conventional Commits (`feat:`, `fix:`, `docs:`,
   `test:`, `refactor:`, `chore:`). A commit written with Claude Code ends
-  with its `Co-Authored-By:` trailer.
+  with the `Co-Authored-By:` trailer that Claude Code supplies for the model
+  that actually wrote it, never with another model's name.
 - Default branch `main`. Once every CI job passes on a branch, merge it into
   `main`, push, watch CI again, then `chezmoi diff` and `chezmoi apply` (the
   author's standing rule).

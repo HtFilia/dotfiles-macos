@@ -35,7 +35,8 @@ These are app settings that `init.lua` cannot set, made once by hand
 - Settings › Themes › Import Theme → `~/.config/rex/themes/Kiln Calm`,
   selected as the Dark theme, and Settings › Interface › Appearance › Color
   scheme: Dark. The theme file is generated from the palette
-  ([appearance](VISUALS.md#rex)); import it again after a palette change.
+  ([appearance](VISUALS.md#rex)) and has no local file; import it again
+  after a palette change.
 
 ## Changes made in place
 
@@ -48,8 +49,10 @@ chezmoi re-add ~/.config/rex/init.lua
 ```
 
 Settings for this Mac alone go in `~/.config/rex/local.lua`, which chezmoi
-never writes. The end of `init.lua` runs it with `pcall(dofile, …)` when it
-exists: an error in it is printed and never stops the rest of the config.
+never writes and `.gitignore` keeps out of the repository
+([local overrides](LOCAL-OVERRIDES.md)). `init.lua` loads it last, with
+`pcall(dofile, …)`, when it exists: an error in it prints
+`rex: local.lua: …` and the rest of the config still loads.
 
 ```lua
 -- ~/.config/rex/local.lua

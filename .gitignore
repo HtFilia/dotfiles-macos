@@ -18,6 +18,7 @@ settings.machine.json
 push-allowed
 **/nvim/lua/config/local.lua
 **/nvim/lua/plugins/local.lua
+**/rex/local.lua
 .env
 .env.local
 

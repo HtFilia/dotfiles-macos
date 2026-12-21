@@ -29,7 +29,8 @@ brew "just"
 brew "htop"
 
 # Runtimes and helpers: uv manages Python, rustup provides Rust, node is the
-# latest Node, llvm gives clangd and lldb, luajit is Lua 5.1 for checking init.lua.
+# latest Node, llvm adds clang-format and clang-tidy (clangd and lldb are Apple's,
+# from the Command Line Tools), luajit is Lua 5.1 for checking init.lua.
 brew "uv"
 brew "rustup"
 brew "node"

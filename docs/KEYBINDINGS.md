@@ -12,14 +12,17 @@ can press stay as they are (⌘D, ⇧⌘D, ⌘T, ⌘W, ⌘N, ⌘K, ⌘P, ⌘F…
 `init.lua` moves the ones it cannot press, by naming the key's position
 (`[BracketLeft]` is the key that types `^`):
 
-| Action | Keys | Rex's default on a US keyboard |
+| Action | Keys | Replaces Rex's default |
 |---|---|---|
 | Previous / next pane | `⌘^` / `⌘$` | `⌘[` / `⌘]` |
 | Previous / next tab | `⇧⌘^` / `⇧⌘$` | `⇧⌘[` / `⇧⌘]` |
 | Navigate back / forward | `⌥⌘^` / `⌥⌘$` | `⌥⌘[` / `⌥⌘]` |
-| Sidebar | `⇧⌘:` (⌘ and `/`) | `⌘/` |
-| Activity sidebar | `⇧⌘;` (⌘ and `.`) | `⌘.` |
+| Sidebar | `⇧⌘:` | `⌘/` |
+| Activity sidebar | `⇧⌘;` | `⌘.` |
 | Clear the screen and scrollback | `⌃⇧K` | |
+
+On AZERTY, `/` is Shift with the `:` key and `.` is Shift with the `;` key,
+so `⇧⌘:` and `⇧⌘;` are ⌘/ and ⌘. as you would type them there.
 
 Everything else goes through one prefix, **`ctrl+a`**, then one key. Press
 the prefix twice, or the prefix then `a`, to send `ctrl+a` to the program

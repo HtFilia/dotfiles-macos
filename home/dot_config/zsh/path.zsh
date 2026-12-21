@@ -6,7 +6,8 @@ typeset -U path PATH
 _front=("$HOME/.local/bin" "$HOME/.cargo/bin" /opt/homebrew/opt/rustup/bin /opt/homebrew/bin /opt/homebrew/sbin)
 export GOPATH="${GOPATH:-$HOME/go}"
 export GOBIN="${GOBIN:-$GOPATH/bin}"
-# Keg-only LLVM (clangd, lldb) comes last so Apple's clang stays the default.
+# Keg-only LLVM (clang-format, clang-tidy) comes last so Apple's clang, clangd
+# and lldb stay the default.
 _back=("$GOBIN" /opt/homebrew/opt/llvm/bin)
 path=("${_front[@]}" "${(@)path:|_front}")
 path=("${(@)path:|_back}" "${_back[@]}")

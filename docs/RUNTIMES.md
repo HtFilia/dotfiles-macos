@@ -10,7 +10,7 @@ by the shell. Version managers the Mac already has stay installed, unused.
 | Node | Homebrew's `node`, the latest release | `brew upgrade` | lockfile, `engines`, `packageManager` |
 | Rust | rustup's `stable` toolchain (Homebrew's `rustup`) | `rustup update` | `rust-toolchain.toml`, `Cargo.lock` |
 | Go | Homebrew's `go` | `brew upgrade` | `go.mod`, including its `toolchain` line |
-| C, C++ | Apple's clang; Homebrew's `llvm` (clangd, clang-format, clang-tidy), `cmake`, `ninja`; `lldb` to debug | Software Update, `brew upgrade` | `CMakeLists.txt`, `compile_commands.json` |
+| C, C++ | Apple's clang, clangd and `lldb` (Command Line Tools); Homebrew's `llvm` (clang-format, clang-tidy), `cmake`, `ninja` | Software Update, `brew upgrade` | `CMakeLists.txt`, `compile_commands.json` |
 
 `chezmoi apply` runs `brew bundle --no-upgrade`: it installs what is missing
 and never upgrades, so upgrades happen when you run `brew upgrade` (or
@@ -60,7 +60,9 @@ is newer than the installed one. Binaries from `go install` land in `$GOBIN`
 ## C and C++
 
 Apple's clang, from the Command Line Tools that Homebrew's installer sets
-up, is the default compiler. Homebrew's LLVM is keg-only and comes last on
-`PATH`: it adds clang-format and clang-tidy without replacing Apple's
-compiler. CMake and Ninja come from Homebrew. `lldb`, macOS's native
-debugger, debugs; `gdb` would need special code-signing privileges on macOS.
+up, is the default compiler, and its clangd is the one Neovim starts.
+Homebrew's LLVM is keg-only and comes last on `PATH`: it adds clang-format
+and clang-tidy without replacing Apple's tools. CMake and Ninja come from
+Homebrew. `lldb`, macOS's native debugger, also comes with the Command Line
+Tools (Homebrew's `llvm` no longer includes it); `gdb` would need special
+code-signing privileges on macOS.

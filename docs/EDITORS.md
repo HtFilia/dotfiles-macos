@@ -36,7 +36,7 @@ server only where its binary is on PATH:
 | Shell | bash-language-server, with ShellCheck and shfmt | `npm` into `~/.local` |
 | TypeScript, JavaScript | typescript-language-server with TypeScript 6 | `npm` into `~/.local` |
 | Rust | rust-analyzer | `rustup component add` |
-| C, C++ | clangd | Apple's Command Line Tools, or Homebrew's `llvm` |
+| C, C++ | clangd | Apple's Command Line Tools (Homebrew's `llvm` has one too, last on `PATH`) |
 
 The script that installs them is `run_onchange_after_45-editor-tools`; it
 runs again whenever the list changes. To change a version, edit the list and
