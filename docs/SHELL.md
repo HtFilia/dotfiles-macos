@@ -111,7 +111,10 @@ runs its commands, and sets `CLAUDECODE=1`. With that variable set, `~/.zshrc`
 leaves out the aliases that replace standard commands (`ls`, `cat`, `cd`,
 `fd`, `grep` and the opt-in ones), so Claude's commands behave as documented
 upstream. A `cd` aliased to zoxide jumps to the most-used matching directory
-when the path does not exist, and the next command would run there.
+when the path does not exist, and the next command would run there. It also
+leaves out the Git shortcuts that commit or push (`gc`, `gcm`, `gca`, `gp`
+and `gwip`): Claude Code's git gate checks only commands that start with
+`git`, and would not see them.
 
 ## History
 

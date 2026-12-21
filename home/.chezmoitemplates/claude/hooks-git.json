@@ -9,6 +9,7 @@
             "command": "$HOME/.claude/hooks/git-gate.py",
             "if": "Bash(git *)",
             "timeout": 300,
+            "onFailure": "block",
             "statusMessage": "Git gate"
           }
         ]

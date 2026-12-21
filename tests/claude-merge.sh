@@ -63,6 +63,9 @@ check "Rex's SessionStart hook survives" yes \
   "$(jq -r '.hooks.SessionStart[0].hooks[0].command | contains("rex __internal session-start") | if . then "yes" else "no" end' "$home/mac-out.json")"
 check 'the git gate is added as the first PreToolUse hook' yes \
   "$(jq -r '.hooks.PreToolUse[0].hooks[0].command | endswith("git-gate.py") | if . then "yes" else "no" end' "$home/mac-out.json")"
+# The gate's own deadline (240 s) comes first; a crash or a timeout still blocks.
+check 'a git gate that fails or times out blocks the call' 'block|300' \
+  "$(jq -r '.hooks.PreToolUse[0].hooks[0] | "\(.onFailure)|\(.timeout)"' "$home/mac-out.json")"
 check 'plugins: pyright off, the Mac'"'"'s own kept, Pyrefly on' 'false|true|true' \
   "$(jq -r '.enabledPlugins | "\(.["pyright-lsp@claude-plugins-official"])|\(.["superpowers@claude-plugins-official"])|\(.["pyrefly-lsp@dotfiles"])"' "$home/mac-out.json")"
 check 'no Linux service entry in the allow list' 0 \

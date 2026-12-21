@@ -89,14 +89,14 @@ bash "$root/tests/shell-functions.sh"
 step 'The tools reference names every alias and helper'
 # The aliases that ~/.zshrc adds to those of a zsh without it (the system's
 # and zsh's own), and the functions it defines (a leading _ marks an
-# internal one).
+# internal one), indented or not.
 empty="$(mktemp -d)"
 # shellcheck disable=SC2016
 list_aliases='print -l -- ${(ko)aliases}'
 names="$({
   comm -23 <(env -u CLAUDECODE zsh -ic "$list_aliases" 2>/dev/null | sort -u) \
     <(ZDOTDIR="$empty" zsh -ic "$list_aliases" 2>/dev/null | sort -u)
-  sed -nE 's/^([a-z][a-z0-9_-]*)\(\) \{.*/\1/p' "$HOME/.zshrc"
+  sed -nE 's/^ *([a-z][a-z0-9_-]*)\(\) \{.*/\1/p' "$HOME/.zshrc"
 } | sort -u)"
 rmdir "$empty"
 missing=()

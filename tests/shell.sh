@@ -78,5 +78,13 @@ plugins="$(zsh_in_home -ic 'print ${+functions[compdef]}${+functions[_zsh_autosu
 check 'compinit and the Homebrew plugins load' 111 "$plugins"
 # shellcheck disable=SC2016 # zsh expands it
 check 'XDG_CONFIG_HOME in zsh -c' "$home/.config" "$(zsh_in_home -c 'print -r -- $XDG_CONFIG_HOME')"
+# Claude Code's git gate sees only commands that start with `git`: its shells
+# (CLAUDECODE=1) get no shortcut that commits or pushes.
+# shellcheck disable=SC2016 # zsh expands it
+shortcuts='print ${+aliases[gc]}${+aliases[gcm]}${+aliases[gca]}${+aliases[gp]}${+functions[gwip]}'
+check "the user's shell has the Git shortcuts that commit or push" 11111 "$(zsh_in_home -ic "$shortcuts")"
+check 'Claude Code shells do not' 00000 \
+  "$(env -i HOME="$home" ZDOTDIR="$home" TERM=xterm-256color CLAUDECODE=1 PATH=/usr/bin:/bin:/usr/sbin:/sbin \
+    zsh -ic "$shortcuts" 2>/dev/null </dev/null)"
 
 finish

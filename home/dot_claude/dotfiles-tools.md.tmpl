@@ -14,6 +14,9 @@ file.
   replace standard commands. In the Bash tool, `ls`, `cat`, `cd`, `grep`, `fd`
   and `find` behave as their own documentation says. Call the modern tools
   below by their own names.
+- It also skips the Git shortcuts that commit or push (`gc`, `gcm`, `gca`,
+  `gp`, `gwip`): the git gate below checks only commands that start with
+  `git`. Run `git commit` and `git push` by name.
 - In the user's own terminal those aliases are active (table at the end):
   pasted `ls` or `ll` output comes from eza, `cat` output from bat.
 - The commands are macOS's BSD ones: `sed -i` needs a suffix argument
@@ -122,12 +125,14 @@ stable release.
   themselves; the machine file's lists are added to the dotfiles' lists. Put
   a lasting setting in one of those two, not in `settings.json`: a rule added
   there to a list the dotfiles set is dropped on the next apply.
-- Claude Code hook (`~/.claude/hooks/git-gate.py`): it blocks a `git commit`
-  when gitleaks finds a secret in the uncommitted changes or the
-  repository's `just check` fails, and asks before a push outside
-  `~/.claude/push-allowed`, to a fork, a force-push of the default branch, or
-  a merge into it whose branch CI has not passed. A blocked commit says why:
-  fix that, don't work around it.
+- Claude Code hook (`~/.claude/hooks/git-gate.py`): it blocks a `git commit`,
+  or a Git alias that commits such as `git amend`, when gitleaks finds a
+  secret in the uncommitted changes or the repository's `just check` fails,
+  and when it cannot check (gitleaks missing, an error, past its 240 s
+  deadline). It asks before a push outside `~/.claude/push-allowed`, to a
+  fork, a force-push of the default branch, or a merge into it whose branch
+  CI has not passed. A blocked commit says why: fix that, don't work around
+  it.
 - The language rules in `~/.claude/rules/` and the skills `plan-milestones`
   and `new-project` come from the dotfiles' `home/dot_claude/`; edit them
   there.
@@ -160,9 +165,9 @@ This section is the reference for every alias and helper the managed
 | `df`, `du` | human-readable sizes |
 | `helpme` | `tldr` |
 | `g`, `gs`, `ga`, `gaa` | `git`; `status -sb` (shadows Ghostscript: `command gs`); `add`; `add --all` |
-| `gc`, `gcm`, `gca` | `git commit`; `commit -m`; `commit --amend` |
+| `gc`, `gcm`, `gca` | `git commit`; `commit -m`; `commit --amend` (not in Claude Code's shells) |
 | `gco`, `gcb`, `gb` | `git checkout`; `checkout -b`; `branch` |
-| `gp`, `gpl`, `gf`, `gfa` | `git push`; `pull`; `fetch`; `fetch --all --prune` |
+| `gp`, `gpl`, `gf`, `gfa` | `git push` (not in Claude Code's shells); `pull`; `fetch`; `fetch --all --prune` |
 | `gl`, `gll`, `gd`, `gds` | `git log --oneline --graph --decorate` (`--all` for `gll`); `diff`; `diff --staged` |
 | `gst`, `gstp`, `gstl` | `git stash`; `stash pop`; `stash list` |
 | `grb`, `grbi`, `gcp` | `git rebase`; `rebase -i`; `cherry-pick` |
@@ -187,7 +192,7 @@ to bat, `grep` to rg, `find` to fd and `mkdir` to `mkdir -p`.
 | `fkill [SIGNAL]` | pick processes and signal them, TERM by default |
 | `psg QUERY` | search the running processes |
 | `groot`, `gclone URL [DIR]` | enter the repository root; clone and enter |
-| `gwip`, `gunwip` | commit everything as a timestamped WIP; undo only such a commit |
+| `gwip`, `gunwip` | commit everything as a timestamped WIP (not in Claude Code's shells); undo only such a commit |
 | `extract ARCHIVE` | unpack with the matching tool (rar and 7z need theirs installed) |
 | `serve [PORT] [ADDRESS]` | `python3 -m http.server`, on localhost:8000 by default |
 | `activate` | source `.venv` or `venv` |

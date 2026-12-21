@@ -155,14 +155,19 @@ command -v lazygit &>/dev/null && alias lg='lazygit'
 
 # Git shortcuts; gs shadows Ghostscript, run `command gs` for it.
 alias g='git' gs='git status -sb' ga='git add' gaa='git add --all'
-alias gc='git commit' gcm='git commit -m' gca='git commit --amend'
 alias gco='git checkout' gcb='git checkout -b' gb='git branch'
-alias gp='git push' gpl='git pull' gl='git log --oneline --graph --decorate'
+alias gpl='git pull' gl='git log --oneline --graph --decorate'
 alias gll='git log --oneline --graph --decorate --all' gd='git diff'
 alias gds='git diff --staged' gst='git stash' gstp='git stash pop'
 alias gstl='git stash list' gf='git fetch' gfa='git fetch --all --prune'
 alias grb='git rebase' grbi='git rebase -i' gcp='git cherry-pick'
 alias grs='git restore' grss='git restore --staged' grt='git rev-parse --show-toplevel'
+# The shortcuts that commit or push. Claude Code's git gate checks only
+# commands that start with `git`, so its shells go without them.
+if [[ -z "${CLAUDECODE:-}" ]]; then
+  alias gc='git commit' gcm='git commit -m' gca='git commit --amend' gp='git push'
+  gwip() { git add -A && git commit -m "wip: $(date '+%Y-%m-%d %H:%M')"; }
+fi
 
 alias ..='cd ..' ...='cd ../..' ....='cd ../../..' -- -='cd -'
 alias mkd='mkdir -p' df='df -h' du='du -h'
@@ -226,7 +231,6 @@ frg() {
 fh() { print -z "$(fc -rln 1 | fzf --no-sort --tac --query="$*")"; }
 groot() { local root; root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "Not in a git repo."; return 1; }; cd "$root" || return; }
 gclone() { local dest="${2:-$(basename "$1" .git)}"; git clone "$1" "$dest" && cd "$dest" || return; }
-gwip() { git add -A && git commit -m "wip: $(date '+%Y-%m-%d %H:%M')"; }
 gunwip() { git log -1 --format=%s | command grep -Eq "^wip: [0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}$" && git reset HEAD~1; }
 serve() { python3 -m http.server --bind "${2:-127.0.0.1}" "${1:-8000}"; }
 psg() { ps aux | grep -v grep | grep -i "$@"; }

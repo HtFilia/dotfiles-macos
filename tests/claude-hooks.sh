@@ -33,13 +33,19 @@ chmod +x "$work/bin/gh"
 export PATH="$work/bin:$PATH" CI_DIR="$work/ci"
 mkdir -p "$CI_DIR"
 
-# hook NAME COMMAND CWD: run a PreToolUse hook; prints "exit|stdout".
+# hook NAME COMMAND CWD: run a PreToolUse hook; prints "exit|stdout". The hook
+# runs with HOOK_PATH as its PATH when that is set.
 hook() {
   local out status=0
   out="$(jq -n --arg c "$2" --arg d "$3" '{hook_event_name: "PreToolUse", tool_name: "Bash", tool_input: {command: $c}, cwd: $d}' |
-    "$hooks/$1" 2>"$work/stderr")" || status=$?
+    env PATH="${HOOK_PATH:-$PATH}" "$hooks/$1" 2>"$work/stderr")" || status=$?
   printf '%s|%s' "$status" "$(jq -r '.hookSpecificOutput.permissionDecision // empty' <<<"${out:-{\}}")"
 }
+# Stand-ins for gitleaks and just, put first on the hook's PATH.
+shims="$work/shims"
+mkdir -p "$shims"
+# shim NAME BODY: a shell script named NAME in $shims.
+shim() { printf '#!/bin/sh\n%s\n' "$2" >"$shims/$1" && chmod +x "$shims/$1"; }
 
 repo="$work/repo"
 git init -q "$repo"
@@ -57,7 +63,74 @@ touch "$repo/ok"
 # secret; gitleaks ignores low-entropy ones.
 printf 'token = "ghp_%s"\n' "$(head -c 300 /dev/urandom | LC_ALL=C tr -dc 'A-Za-z0-9' | head -c 36)" >"$repo/settings.py"
 check 'a secret in an untracked file blocks the commit' '2|' "$(gate "cd $repo && git add -A && git commit -m add")"
+# Without Homebrew on PATH, the gate still finds gitleaks and just in
+# /opt/homebrew/bin.
+check 'without Homebrew on PATH, a secret still blocks the commit' '2|' \
+  "$(HOOK_PATH="$work/bin:/usr/bin:/bin" && gate 'git commit -am add')"
+check 'the block shows gitleaks' yes "$(has 'gitleaks found a secret' "$work/stderr")"
 rm "$repo/settings.py"
+
+# The commit gate fails closed: whatever keeps it from checking a commit blocks
+# the commit (exit 2), since any other exit lets the commit through unchecked.
+status=0
+printf '{"tool_input": {"command": "git commit' | "$hooks/executable_git-gate.py" >/dev/null 2>"$work/stderr" || status=$?
+check 'unreadable hook input blocks the call' 2 "$status"
+shim gitleaks 'echo "gitleaks: cannot open the repository" >&2; exit 126'
+check 'a gitleaks error blocks the commit' '2|' "$(HOOK_PATH="$shims:$PATH" && gate 'git commit -m x')"
+check 'the block shows the gitleaks error' yes "$(has 'cannot open the repository' "$work/stderr")"
+shim gitleaks 'exec sleep 30'
+started=$SECONDS
+check 'a gitleaks scan past the deadline blocks the commit' '2|' \
+  "$(export GIT_GATE_DEADLINE=1 && HOOK_PATH="$shims:$PATH" && gate 'git commit -m x')"
+check 'the gate stops at its deadline' yes "$( ((SECONDS - started < 10)) && echo yes || echo no)"
+check 'the block says the gate ran out of time' yes "$(has 'did not finish within 1 s' "$work/stderr")"
+shim gitleaks 'exit 0'
+shim just 'case "$*" in *--summary*) echo check ;; *) exec sleep 30 ;; esac'
+check 'a just check past the deadline blocks the commit' '2|' \
+  "$(export GIT_GATE_DEADLINE=2 && HOOK_PATH="$shims:$PATH" && gate 'git commit -m x')"
+check 'the block names just check' yes "$(has 'just --justfile' "$work/stderr")"
+rm "$shims/gitleaks" "$shims/just"
+
+# missing TOOL: run the gate on a commit as if TOOL were installed nowhere;
+# prints "exit|stdout".
+missing() {
+  python3 -I - "$hooks/executable_git-gate.py" "$1" "$repo" 2>"$work/stderr" <<'EOF'
+import contextlib, importlib.util, io, json, sys
+path, tool, repo = sys.argv[1:]
+spec = importlib.util.spec_from_file_location("gate", path)
+gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gate)
+find = gate.find
+gate.find = lambda name: None if name == tool else find(name)
+sys.stdin = io.StringIO(json.dumps({"tool_input": {"command": "git commit -m x"}, "cwd": repo}))
+out, status = io.StringIO(), 0
+with contextlib.redirect_stdout(out):
+    try:
+        gate.main()
+    except SystemExit as exit:
+        status = exit.code
+print(f"{status}|{out.getvalue().strip()}", end="")
+EOF
+}
+check 'without gitleaks, the commit is blocked' '2|' "$(missing gitleaks)"
+check 'the block says gitleaks is missing' yes "$(has 'gitleaks was not found' "$work/stderr")"
+skipped="$(missing just)"
+check 'without just, the commit goes ahead' 0 "${skipped%%|*}"
+check 'and the user is told just check was skipped' yes \
+  "$(grep -qF 'did not run' <<<"$(jq -r '.systemMessage' <<<"${skipped#*|}")" && echo yes || echo no)"
+
+# Git aliases are followed, the dotfiles' `git amend` first.
+git config --global alias.amend "$(git config -f "$root/home/dot_config/git/config" --get alias.amend)"
+git config --global alias.fix amend
+git config --global alias.st 'status -sb'
+git config --global alias.save '!git add -A && git commit -m save'
+rm "$repo/ok"
+check 'git amend runs the commit gate' '2|' "$(gate 'git amend')"
+check 'an alias of a commit alias runs the commit gate' '2|' "$(gate 'git -C . fix')"
+check 'a shell alias that commits runs the commit gate' '2|' "$(gate 'git save')"
+check 'an alias that does not commit is left alone' '0|' "$(gate 'git st')"
+touch "$repo/ok"
+check 'git amend passes once the check passes' '0|' "$(gate 'git amend')"
 
 git -C "$repo" remote add origin https://github.com/OwnUser/project.git
 git -C "$repo" switch -qc feature
@@ -78,6 +151,10 @@ check 'merging a branch whose CI failed asks' '0|ask' "$(gate 'git push')"
 echo success >"$CI_DIR/$sha"
 check 'merging a branch whose CI passed is left to auto mode' '0|' "$(gate 'git push origin main')"
 check 'force-pushing the default branch asks' '0|ask' "$(gate 'git push --force origin main')"
+git config --global alias.fpush 'push --force'
+check 'force-pushing the default branch through an alias asks' '0|ask' "$(gate 'git fpush origin main')"
+git config --global alias.ship '!git push origin HEAD'
+check 'a shell alias that pushes asks' '0|ask' "$(gate 'git ship')"
 git -C "$repo" branch -qd feature
 echo fix >>"$repo/ok" && git -C "$repo" commit -qam 'small fix'
 check 'a small fix committed on main is left to auto mode' '0|' "$(gate "git -C $repo push" /)"
