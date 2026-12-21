@@ -1,0 +1,30 @@
+# Language servers and Treesitter parsers for Neovim, installed by
+# run_onchange_after_45-editor-tools. Versions are pinned here; `just outdated`
+# reports newer ones. clangd comes from Homebrew's llvm.
+editor:
+  # uv tool install: Pyrefly (types, navigation) and Ruff (lint, format).
+  uv:
+    - pyrefly==1.4.1
+    - ruff==0.17.5
+  # npm install --global --prefix ~/.local. typescript stays on 6.x:
+  # typescript-language-server drives tsserver, which TypeScript 7 no longer ships.
+  npm:
+    - bash-language-server@5.8.1
+    - typescript-language-server@6.1.0
+    - typescript@6.0.3
+  # rustup component add, with the stable toolchain.
+  rustup:
+    - rust-analyzer
+  # nvim-treesitter builds these. Neovim bundles the C, Lua, Markdown and Vim parsers.
+  parsers:
+    - bash
+    - python
+    - rust
+    - javascript
+    - typescript
+    - tsx
+    - json
+    - toml
+    - yaml
+    - cpp
+    - cmake

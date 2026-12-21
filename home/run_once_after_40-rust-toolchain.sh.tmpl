@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Install the stable Rust toolchain once, through Homebrew's rustup (keg-only,
+# so it is not on PATH). rustup downloads the toolchain and checks it against
+# its own manifest.
+set -euo pipefail
+
+rustup=/opt/homebrew/opt/rustup/bin/rustup
+toolchains="$("$rustup" toolchain list 2>/dev/null || true)"
+if ! grep -q '^stable' <<<"$toolchains"; then
+  echo "Installing the stable Rust toolchain in ~/.rustup."
+  "$rustup" default stable
+fi

@@ -90,6 +90,16 @@ done
 [[ $stray -eq 0 ]] || exit 1
 echo "ok - hand-written colours belong to the palette (${#scan[@]} files)"
 
+step 'Neovim and language tooling'
+bash tests/editor.sh --source
+editor_data="$(chezmoi --source "$root" execute-template --override-data '{"chezmoi":{"os":"darwin","arch":"arm64"}}' <home/run_onchange_after_45-editor-tools.sh.tmpl)"
+check 'the uv list pins pyrefly' yes "$(contains "$editor_data" 'pyrefly==1.4.1')"
+check 'the uv list pins ruff' yes "$(contains "$editor_data" 'ruff==0.17.5')"
+check 'rustup comes first on PATH' yes "$(contains "$editor_data" 'PATH="/opt/homebrew/opt/rustup/bin:')"
+rust_script="$(chezmoi --source "$root" execute-template --override-data '{"chezmoi":{"os":"darwin","arch":"arm64"}}' <home/run_once_after_40-rust-toolchain.sh.tmpl)"
+check 'the Rust script uses the keg-only rustup' yes "$(contains "$rust_script" '/opt/homebrew/opt/rustup/bin/rustup')"
+check 'colorscheme is kiln-calm' yes "$(contains "$(cat home/dot_config/nvim/lua/plugins/core.lua)" 'vim.g.colors_name = "kiln-calm"')"
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.

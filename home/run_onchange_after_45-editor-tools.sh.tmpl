@@ -1,0 +1,43 @@
+{{- $editor := .editor -}}
+#!/usr/bin/env bash
+# Install the language servers Neovim uses, at the versions pinned in
+# .chezmoidata/editor.yaml, and the Treesitter parsers. Runs again when those
+# lists change. No sudo: everything goes to ~/.local, ~/.rustup or Neovim's data
+# directory. Homebrew's rustup is keg-only: its bin comes first, so its
+# components, not Homebrew's rust formula, are used.
+set -euo pipefail
+PATH="/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+
+uv_tools=(
+{{- range $editor.uv }}
+  {{ . }}
+{{- end }}
+)
+npm_tools=(
+{{- range $editor.npm }}
+  {{ . }}
+{{- end }}
+)
+rustup_components=(
+{{- range $editor.rustup }}
+  {{ . }}
+{{- end }}
+)
+
+for tool in "${uv_tools[@]}"; do
+  uv tool install --quiet "$tool"
+done
+npm install --global --prefix "$HOME/.local" --no-fund --no-audit --loglevel=error "${npm_tools[@]}"
+for component in ${rustup_components[@]+"${rustup_components[@]}"}; do
+  rustup component add "$component"
+done
+
+# Treesitter parsers, built by nvim-treesitter at the revisions its locked
+# commit names. The plugins must be present first. A failure here (no network,
+# no compiler) leaves the editor usable, so it only warns.
+parsers='{{ $editor.parsers | join " " }}'
+if ! { nvim --headless '+Lazy! restore' +qa &&
+  PARSERS="$parsers" nvim --headless \
+    '+lua local ok = require("nvim-treesitter").install(vim.split(vim.env.PARSERS, " ")):wait(600000); if not ok then vim.cmd("cquit 1") end' +qa; } >/dev/null 2>&1; then
+  echo "Warning: Treesitter parsers were not all installed; run chezmoi apply again later." >&2
+fi
