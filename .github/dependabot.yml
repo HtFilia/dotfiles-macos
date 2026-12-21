@@ -1,0 +1,8 @@
+# GitHub Actions only: Homebrew upgrades the packages, and `just outdated`
+# reports the language servers pinned in home/.chezmoidata/editor.yaml.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

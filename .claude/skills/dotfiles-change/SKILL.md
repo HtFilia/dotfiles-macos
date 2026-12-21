@@ -70,8 +70,8 @@ the real `$HOME`.
 - Push the branch and watch CI with `gh run watch`; once every job passes,
   merge into `main`, push, and watch CI on `main` (the author's standing
   rule, no need to ask).
-- Then `chezmoi apply` on the Mac. It rewrites files in `~` without
-  backups, so show `chezmoi diff` first.
+- Then `chezmoi apply` on the Mac, and `just verify`. The apply rewrites
+  files in `~` without backups, so show `chezmoi diff` first.
 - Give the user any manual step that remains: import the Rex theme again
   after a palette change, reload Rex's config (`ctrl+a` then `r`), open a new
   shell (`reload`), `tldr --update`, …

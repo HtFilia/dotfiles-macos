@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# shellcheck disable=SC2016  # single-quoted snippets are expanded by the shell that runs them
+# Read-only acceptance checks for this Mac. Exits nonzero when a required tool
+# or file is missing.
+set -uo pipefail
+case "${1:-}" in
+  -h | --help)
+    printf 'Usage: %s\nChecks the tools and files that chezmoi manages on this Mac.\n' "$0"
+    exit 0
+    ;;
+  '') ;;
+  *)
+    printf 'Unknown argument: %s\n' "$1" >&2
+    exit 1
+    ;;
+esac
+
+# Rust must come from Homebrew's keg-only rustup, ahead of Homebrew's rust and
+# of anything in ~/.cargo/bin: asked of a login, interactive zsh started with
+# the caller's PATH, as a new terminal would be.
+cargo_path="$(env -u CLAUDECODE zsh -lic 'command -v cargo' 2>/dev/null | tail -n 1)"
+
+# The other commands are looked up on the PATH a login zsh builds from the
+# deployed ~/.zshenv, ~/.zprofile and ~/.config/zsh/path.zsh.
+login_path="$(zsh -lc 'print -r -- "$PATH"' 2>/dev/null)" || login_path=''
+if [[ -z $login_path ]]; then
+  printf 'A login zsh did not start; check ~/.zshenv and ~/.zprofile.\n' >&2
+  exit 1
+fi
+PATH="$login_path"
+export PATH
+printf 'macOS %s on %s\n' "$(sw_vers -productVersion)" "$(uname -m)"
+
+failures=0
+check() {
+  local label="$1"
+  shift
+  if "$@" >/dev/null 2>&1; then
+    printf 'ok - %s\n' "$label"
+  else
+    printf 'FAIL - %s\n' "$label"
+    failures=$((failures + 1))
+  fi
+}
+available() { command -v "$1"; }
+# under DIR PATH: PATH is inside DIR.
+under() { [[ $2 == "$1"/* ]]; }
+
+# The commands of the Brewfile's formulae. Most share the formula's name; the
+# others are neovim: nvim, ripgrep: rg, git-delta: delta, difftastic: difft,
+# tealdeer: tldr, tree-sitter-cli: tree-sitter, poppler: pdftoppm (yazi's PDF
+# previews), uv: uv and uvx, node: node and npm, yazi: yazi and ya, llvm:
+# clang-format and clang-tidy (keg-only, last on PATH). rustup is in the
+# second list. The casks and the zsh plugins (zsh-autosuggestions,
+# zsh-syntax-highlighting, fzf-tab) provide no command; zsh checks the plugins
+# below.
+commands=(zsh chezmoi git bash gh nvim starship lazygit fzf rg fd bat eza zoxide delta difft
+  jq yq just htop uv uvx node npm go cmake ninja clang-format clang-tidy luajit
+  shellcheck shfmt gitleaks actionlint tldr navi yazi ya pdftoppm ffmpeg tree-sitter
+  procs gping hyperfine dust)
+# The language servers and debuggers Neovim uses, and Rust's tools.
+commands+=(pyrefly ruff bash-language-server typescript-language-server rust-analyzer clangd lldb rustup cargo)
+for tool in "${commands[@]}"; do
+  check "$tool available" available "$tool"
+done
+check "cargo is rustup's, in /opt/homebrew/opt/rustup/bin (${cargo_path:-not found})" \
+  under /opt/homebrew/opt/rustup/bin "$cargo_path"
+check "clangd and lldb are Apple's, in /usr/bin" \
+  bash -c '[[ "$(command -v clangd)" == /usr/bin/clangd && "$(command -v lldb)" == /usr/bin/lldb ]]'
+
+check 'managed files match the source state' chezmoi verify
+# ssh -G prints the IdentityFile as written in the config, tilde included.
+check 'SSH uses the GitHub key' bash -c 'ssh -G github.com 2>/dev/null | grep -qx "identityfile ~/.ssh/github"'
+check 'zsh syntax' zsh -n "$HOME/.zshrc"
+check 'zsh plugins load' zsh -ic '(( ${+functions[_zsh_autosuggest_start]} && ${+functions[_zsh_highlight]} ))'
+check 'fzf-tab handles completion' env -u CLAUDECODE zsh -ic '[[ $fzf_default_completion == fzf-tab-complete ]]'
+check 'navi widget on Ctrl+G' env -u CLAUDECODE zsh -ic '[[ "$(bindkey "^G")" == *_navi_widget ]]'
+check 'git difftastic aliases' git config alias.dft
+check 'interactive zsh replaces ls and cat' env -u CLAUDECODE zsh -ic '(( ${+aliases[ls]} && ${+aliases[cat]} ))'
+check 'Claude Code shells keep the standard ls, cat and cd' env CLAUDECODE=1 zsh -ic '(( ! ${+aliases[ls]} && ! ${+aliases[cat]} && ! ${+aliases[cd]} ))'
+check 'Claude Code tools reference deployed' test -f "$HOME/.claude/dotfiles-tools.md"
+check 'Claude Code hooks and status line are executable' \
+  bash -c 'test -x ~/.claude/hooks/git-gate.py && test -x ~/.claude/statusline.sh'
+check 'completion directories are safe' zsh -fc 'autoload -Uz compaudit; [[ -z "$(compaudit 2>/dev/null)" ]]'
+check 'Starship configuration' env TERM=xterm-256color STARSHIP_LOG=error starship prompt
+check 'bat ansi theme' bash -c 'bat --list-themes | grep -qx ansi'
+check 'Neovim meets the LazyVim minimum (0.11.2)' nvim --headless -u NONE '+lua if vim.fn.has("nvim-0.11.2") == 0 then vim.cmd("cquit 1") end' +qa
+check 'Rust toolchain installed' cargo --version
+check 'rust-analyzer component installed' rust-analyzer --version
+
+# Rex is downloaded by hand and puts rex on PATH in its own terminals only.
+if available rex >/dev/null; then
+  check 'rex config check passes' rex config check
+  check 'Rex is in /Applications' test -d /Applications/Rex.app
+  if [[ -d $HOME/.claude/skills/rex ]]; then
+    printf 'info - Rex skill for Claude Code: ~/.claude/skills/rex\n'
+  else
+    printf 'info - no Rex skill for Claude Code in ~/.claude/skills/rex\n'
+  fi
+else
+  printf 'skip - Rex checks: rex is not on PATH (run from a Rex terminal)\n'
+fi
+
+printf '%s verification failure(s).\n' "$failures"
+((failures == 0))

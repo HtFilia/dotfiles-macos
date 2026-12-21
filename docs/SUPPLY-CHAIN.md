@@ -27,7 +27,10 @@ installs what is missing and never upgrades or removes anything.
   commit, and with it the revision of each Treesitter parser. `mini.base16`,
   which draws the colours, is pinned in `lua/plugins/core.lua`.
 - Neovim's language servers: `editor.yaml` pins the uv and npm versions; the
-  editor-tools script installs them when the list changes.
+  editor-tools script installs them when the list changes, and
+  `just outdated` lists the newer releases.
+- CI's GitHub Actions are pinned by commit SHA; Dependabot proposes their
+  updates.
 - Claude Code's Playwright MCP server runs the exact `@playwright/mcp`
   release named in
   `~/.local/share/claude-plugins/playwright/.claude-plugin/plugin.json`,

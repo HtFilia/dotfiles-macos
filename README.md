@@ -66,6 +66,8 @@ anything other than macOS on Apple Silicon.
 | `chezmoi edit FILE` | Edit the source of a deployed file |
 | `chezmoi cd`, or `dotfiles` | Open a shell in the checkout |
 | `brew upgrade`, `rustup update` | Upgrade packages and the Rust toolchain; nothing here upgrades them by itself |
+| `just verify` | Check this Mac's tools and files (run from `chezmoi cd`; `just` lists the other recipes) |
+| `just outdated` | List the pinned language servers that have a newer release |
 
 Files are deployed as copies, so a tool that rewrites its own file changes
 only the deployed copy. `chezmoi diff` then shows the change, and the next
@@ -128,9 +130,10 @@ their contrast. See [appearance](docs/VISUALS.md).
 | `home/dot_claude/` | Claude Code: settings merge, git gate hook, status line, rules, skills, tools reference |
 | `home/dot_config/rex/` | Rex's `init.lua` and the generated theme |
 | `Brewfile` | Homebrew formulae and casks (not deployed) |
-| `palette/`, `scripts/` | The palette, its generator and its preview |
+| `palette/`, `scripts/` | The palette, its generator and its preview; `verify.sh` and `outdated.sh` |
 | `justfile`, `.githooks/` | Repository tasks; the gitleaks pre-commit hook |
-| `tests/` | `repo.sh`, run by `just check`, and the tests it calls |
+| `tests/` | `repo.sh`, run by `just check`, and the tests it calls; `install.sh` and `machine.sh`, run by CI |
+| `.github/` | The CI workflow; Dependabot, for the GitHub Actions only |
 | `docs/` | The guides below, and the design in `docs/superpowers/` |
 | `CLAUDE.md`, `.claude/` | Rules and the change skill for Claude Code working in this repository |
 
@@ -151,5 +154,15 @@ their contrast. See [appearance](docs/VISUALS.md).
 just check   # chezmoi config, ShellCheck, shfmt, gitleaks over the history, templates, palette, key bindings, unit tests
 just fmt     # format the shell scripts
 ```
+
+CI runs on every push and pull request, on GitHub's macOS runners (Apple
+Silicon). One job runs `tests/repo.sh`. The other installs from scratch:
+`tests/install.sh` runs [install](#install) step 2 on a clone of the tested
+commit (the runner has Homebrew), then `tests/machine.sh` runs
+`scripts/verify.sh`, applies again and expects no change, tries
+`chezmoi update`, `chezmoi re-add` and the pre-commit hook, and checks the
+shell, the tools reference, the local overrides and the language servers.
+`tests/install.sh` (`just test`) changes the machine it runs on, so it
+refuses to run outside CI.
 
 MIT licensed.

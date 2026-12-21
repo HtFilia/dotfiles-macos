@@ -8,7 +8,7 @@ default:
 check:
     tests/repo.sh
 
-# Install from scratch into a throwaway home, from the working tree
+# Install from scratch with the README commands, then check the Mac (CI only)
 test:
     tests/install.sh
 

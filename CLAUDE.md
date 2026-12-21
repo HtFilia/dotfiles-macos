@@ -28,6 +28,11 @@ source directory is `~/.local/share/chezmoi` and the source root is `home/`
 - Tests never touch the real `$HOME`. They render templates with
   `chezmoi --source "$root" execute-template`, and deploy into a throwaway
   directory with `deploy` from `tests/lib.sh`.
+- Checks: `just check` (`tests/repo.sh`) before each commit; `just verify`
+  (`scripts/verify.sh`) on this Mac after an apply. CI runs `tests/repo.sh`,
+  and installs from scratch on a macOS runner: `tests/install.sh` runs the
+  README's install block, then `tests/machine.sh` checks the machine.
+  `tests/install.sh` refuses to run outside CI.
 - Python is managed by uv only. The `pip install` and `pip3 install` deny
   rules in Claude Code's settings stay.
 - Terminal tools (Starship, fzf, yazi, lazygit, bat's `ansi` theme) name the

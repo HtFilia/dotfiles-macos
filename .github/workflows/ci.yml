@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check the repository
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # gitleaks scans the whole history.
+          fetch-depth: 0
+
+      # What tests/repo.sh runs beyond the runner's git, jq and Python. The
+      # runner's node@24 is linked where the node formula links, so it is
+      # unlinked first.
+      - name: Install the tools the checks run
+        run: |
+          for keg in $(brew list --formula -1 | grep '^node@' || true); do brew unlink "$keg"; done
+          brew install actionlint gitleaks shellcheck shfmt chezmoi uv luajit jq node \
+            neovim fzf ripgrep just zsh-autosuggestions zsh-syntax-highlighting
+
+      - name: Check the repository
+        run: tests/repo.sh
+
+  install:
+    name: Install from scratch
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      # chezmoi clones this checkout; give the tested commit a branch name.
+      - name: Name the tested commit
+        run: git switch -c ci-test
+
+      - name: Install with the README commands, then check the Mac
+        run: tests/install.sh
