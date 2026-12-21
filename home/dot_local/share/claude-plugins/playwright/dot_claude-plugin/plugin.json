@@ -8,7 +8,7 @@
       "command": "npx",
       "args": [
         "-y", "@playwright/mcp@0.0.85", "--headless", "--browser", "chromium", "--isolated",
-        "--output-dir", "${XDG_RUNTIME_DIR:-/tmp}/playwright-mcp"
+        "--output-dir", "${TMPDIR:-/tmp}/playwright-mcp"
       ]
     }
   }

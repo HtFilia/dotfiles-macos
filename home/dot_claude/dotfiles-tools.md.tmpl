@@ -57,7 +57,8 @@ file.
   (`url."git@github.com:".insteadOf`), with the key `~/.ssh/config` selects
   (`~/.ssh/github`).
 - `git lg` draws the graph, `git cleanup [BASE]` deletes branches merged into
-  BASE (default `main`). The shared settings are in `~/.config/git/config`;
+  BASE (by default the remote's default branch, `main` without a remote).
+  The shared settings are in `~/.config/git/config`;
   `~/.gitconfig` belongs to the machine (identity, `git config --global`)
   and chezmoi never changes it.
 - difftastic: `git dft`, `git dlg` and `git dshow` show diffs by syntax

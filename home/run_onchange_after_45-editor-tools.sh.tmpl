@@ -1,10 +1,12 @@
 {{- $editor := .editor -}}
 #!/usr/bin/env bash
 # Install the language servers Neovim uses, at the versions pinned in
-# .chezmoidata/editor.yaml, and the Treesitter parsers. Runs again when those
-# lists change. No sudo: everything goes to ~/.local, ~/.rustup or Neovim's data
-# directory. Homebrew's rustup is keg-only: its bin comes first, so its
-# components, not Homebrew's rust formula, are used.
+# .chezmoidata/editor.yaml, Neovim's plugins and the Treesitter parsers. Runs
+# again when those lists or Neovim's lazy-lock.json change. No sudo: everything
+# goes to ~/.local, ~/.rustup or Neovim's data directory. Homebrew's rustup is
+# keg-only: its bin comes first, so its components, not Homebrew's rust
+# formula, are used.
+# lazy-lock {{ include "dot_config/nvim/lazy-lock.json" | sha256sum }}
 set -euo pipefail
 PATH="$HOME/.local/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:$PATH"
 # The plugins and parsers are public, so they come over HTTPS: the deployed Git

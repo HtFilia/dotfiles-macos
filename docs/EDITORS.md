@@ -10,8 +10,10 @@ manager. `lazy-lock.json` records the plugin graph. On first start,
 `init.lua` clones lazy.nvim and LazyVim at their pinned commits, then
 lazy.nvim installs every other plugin at its locked commit. A drifted
 lazy.nvim checkout is refused; review its local changes and restore the
-pinned commit deliberately. Plugins come from GitHub, which Git reaches over
-SSH, so they need the [GitHub key](SSH.md#github-key).
+pinned commit deliberately. Plugins come from GitHub. The first apply
+fetches them over HTTPS and needs no key (see below); `:Lazy update` and any
+later clone go over SSH, as Git sends GitHub there, so they need the
+[GitHub key](SSH.md#github-key).
 
 `:Lazy restore` returns to the lock. `:Lazy update` changes the plugins and the
 deployed `lazy-lock.json`; `chezmoi diff` then shows the new lock, and
@@ -39,7 +41,7 @@ server only where its binary is on PATH:
 | C, C++ | clangd | Apple's Command Line Tools (Homebrew's `llvm` has one too, last on `PATH`) |
 
 The script that installs them is `run_onchange_after_45-editor-tools`; it
-runs again whenever the list changes. To change a version, edit the list and
+runs again whenever the list or `lazy-lock.json` changes. To change a version, edit the list and
 run `chezmoi apply`. Lua and Go servers (`lua-language-server`, `gopls`)
 start too when you install them yourself. `<leader>cl` shows the servers
 attached to a buffer.

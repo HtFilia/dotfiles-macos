@@ -98,7 +98,7 @@ def terminal(p: dict) -> str:
             span(ch, {"d": a["color4"], "r": a["color3"], "w": a["color1"], "x": a["color2"]}.get(ch, a["color8"]))
             for ch in perms
         )
-        lines.append(f"{coloured} {span(size.rjust(5), a['color2'])} {span('fibo', a['color3'])} {span('21 déc 18:52', a['color4'])} {span(name, colour, bold=bold)}")
+        lines.append(f"{coloured} {span(size.rjust(5), a['color2'])} {span('you', a['color3'])} {span('21 déc 18:52', a['color4'])} {span(name, colour, bold=bold)}")
     lines.append(span("❯ ", a["color1"], bold=True) + span("false", ui["foreground"]) + span("   ✗ exit 1", a["color1"]))
     selection = span(" selected text ", ui["selection_foreground"], ui["selection_background"])
     cursor = span(" ", None, ui["cursor"])

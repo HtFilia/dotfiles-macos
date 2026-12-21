@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
 # Install the stable Rust toolchain once, through Homebrew's rustup (keg-only,
-# so it is not on PATH). rustup downloads the toolchain and checks it against
-# its own manifest.
+# so it is not on PATH), and make it the default. rustup downloads the
+# toolchain and checks it against its own manifest. The default is set every
+# time: asked for its toolchains without one, rustup installs stable by
+# itself, so a check for stable would always pass and leave no default.
 set -euo pipefail
 
 rustup=/opt/homebrew/opt/rustup/bin/rustup
-toolchains="$("$rustup" toolchain list 2>/dev/null || true)"
-if ! grep -q '^stable' <<<"$toolchains"; then
-  echo "Installing the stable Rust toolchain in ~/.rustup."
-  "$rustup" default stable
-fi
+echo "Making the stable Rust toolchain in ~/.rustup the default (installing it if needed)."
+"$rustup" default stable

@@ -126,6 +126,13 @@ check 'the uv list pins ruff' yes "$(contains "$editor_data" 'ruff==0.17.5')"
 check 'rustup comes first on PATH' yes "$(contains "$editor_data" ':/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:')"
 rust_script="$(chezmoi --source "$root" execute-template --override-data '{"chezmoi":{"os":"darwin","arch":"arm64"}}' <home/run_once_after_40-rust-toolchain.sh.tmpl)"
 check 'the Rust script uses the keg-only rustup' yes "$(contains "$rust_script" '/opt/homebrew/opt/rustup/bin/rustup')"
+# rustup installs stable on its own when asked for its toolchains without a
+# default, so the default is set every time, not when stable is missing.
+# shellcheck disable=SC2016 # the line as the script spells it
+check 'the Rust script always makes stable the default' yes \
+  "$(grep -qx '"$rustup" default stable' <<<"$rust_script" && echo yes || echo no)"
+lock_sum="$(shasum -a 256 home/dot_config/nvim/lazy-lock.json | cut -d' ' -f1)"
+check 'the editor tools run again when lazy-lock.json changes' yes "$(contains "$editor_data" "# lazy-lock $lock_sum")"
 check 'colorscheme is kiln-calm' yes "$(contains "$(cat home/dot_config/nvim/lua/plugins/core.lua)" 'vim.g.colors_name = "kiln-calm"')"
 
 step 'Git and SSH'
