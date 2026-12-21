@@ -106,6 +106,17 @@ parser_dir="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/site/parser"
 for lang in $parsers; do
   check "Treesitter parser $lang installed" test -s "$parser_dir/$lang.so"
 done
+# Neovim's plugins at the commits the repository's lazy-lock.json pins: lazy.nvim
+# rewrites the deployed copy, so it proves nothing.
+lazy_dir="${XDG_DATA_HOME:-$HOME/.local/share}/nvim/lazy"
+pins="$(jq -r 'to_entries[] | "\(.key)\t\(.value.commit)"' "$root/home/dot_config/nvim/lazy-lock.json" 2>/dev/null)" || pins=''
+drift=''
+while IFS=$'\t' read -r name commit; do
+  [[ -n $name && $(git -C "$lazy_dir/$name" rev-parse HEAD 2>/dev/null) != "$commit" ]] && drift+=" $name"
+done <<<"$pins"
+pinned() { [[ -n $pins && -z $drift ]]; }
+check 'Neovim plugins at their locked commits' pinned
+if [[ -n $drift ]]; then printf 'info - not at their locked commit:%s\n' "$drift"; fi
 if available claude >/dev/null; then
   plugins="$(render '{{ range $name, $on := (includeTemplate "claude/plugins.json" . | fromJson).enabledPlugins }}{{ if $on }}{{ $name }} {{ end }}{{ end }}')" || plugins=''
   check 'the Claude Code plugin list renders' test -n "$plugins"

@@ -11,7 +11,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 # macOS's TMPDIR ends with a slash.
-export HOME="$work/home" TMPDIR="$work/tmp/" CALLS="$work/calls"
+export HOME="$work/home" TMPDIR="$work/tmp/" CALLS="$work/calls" LOCK_SEEN="$work/lock-seen" \
+  PINS="$root/home/dot_config/nvim/lazy-lock.json"
 bin="$HOME/.local/bin"
 mkdir -p "$bin" "$TMPDIR"
 render() { chezmoi --source "$root" execute-template <"$root/home/$1"; }
@@ -21,14 +22,23 @@ render run_onchange_after_80-claude-plugins.sh.tmpl >"$work/claude-plugins.sh"
 # Stand-ins. FAIL names the step that fails, with a message on stderr; nvim
 # records the steps it ran in $CALLS.
 for tool in uv npm rustup; do printf '#!/bin/sh\nexit 0\n' >"$bin/$tool"; done
+# Its first, plain start rewrites lazy-lock.json, as lazy.nvim does after it
+# installs a missing plugin; restore records whether it found the lock pinned
+# again (the repository's lazy-lock.json, $PINS) in $LOCK_SEEN.
 cat >"$bin/nvim" <<'EOF'
 #!/bin/sh
 case "$*" in
   *'Lazy! restore'*) step=restore ;;
   *nvim-treesitter*) step=parsers ;;
-  *) step=other ;;
+  *) step=start ;;
 esac
 echo "$step" >>"$CALLS"
+lock="$HOME/.config/nvim/lazy-lock.json"
+if [ "$step" = start ]; then
+  mkdir -p "${lock%/*}" && echo '{ "rewritten": true }' >"$lock"
+elif [ "$step" = restore ]; then
+  if cmp -s "$lock" "$PINS"; then echo pinned; else echo unpinned; fi >"$LOCK_SEEN"
+fi
 if [ "$step" = "$FAIL" ]; then
   echo "error from the $step step" >&2
   exit 1
@@ -69,14 +79,18 @@ step 'Neovim plugins and Treesitter parsers'
 check 'a failed Lazy restore does not stop the apply' 0 "$(run editor-tools.sh restore)"
 check 'the warning names Lazy restore' yes "$(has "Lazy! restore' failed" "$work/stderr")"
 check 'its log holds the error' yes "$(logged 'error from the restore step')"
-check 'no parser is built without the plugins' restore "$(cat "$CALLS")"
+check 'no parser is built without the plugins' 'start restore' "$(tr '\n' ' ' <"$CALLS" | sed 's/ $//')"
 check 'a failed parser build does not stop the apply' 0 "$(run editor-tools.sh parsers)"
 check 'the warning names the Treesitter parsers' yes "$(has 'Treesitter parsers were not all built' "$work/stderr")"
 check 'its log holds the error' yes "$(logged 'error from the parsers step')"
 rm -rf "$TMPDIR" && mkdir -p "$TMPDIR"
-check 'both steps succeed' '0||restore parsers' \
+check 'both steps succeed' '0||start restore parsers' \
   "$(run editor-tools.sh none)|$(cat "$work/stderr")|$(tr '\n' ' ' <"$CALLS" | sed 's/ $//')"
 check 'and leave no log' '' "$(ls -A "$TMPDIR")"
+check 'restore reads the pinned lock that the first start rewrote' pinned "$(cat "$LOCK_SEEN")"
+check 'a failed first start does not stop the restore' '0||start restore parsers' \
+  "$(run editor-tools.sh start)|$(cat "$work/stderr")|$(tr '\n' ' ' <"$CALLS" | sed 's/ $//')"
+rm -rf "$TMPDIR" && mkdir -p "$TMPDIR"
 
 step 'Claude Code plugins'
 check 'a failed plugin install does not stop the apply' 0 "$(run claude-plugins.sh playwright@dotfiles)"

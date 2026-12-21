@@ -54,9 +54,18 @@ new_log() { mktemp "$logs/dotfiles-$1.XXXXXX" 2>/dev/null || echo /dev/null; }
 drop_log() { if [[ $1 != /dev/null ]]; then rm -f -- "$1"; fi; }
 parsers='{{ $editor.parsers | join " " }}'
 restore_log="$(new_log lazy-restore)"
+# As it starts, lazy.nvim installs the plugins it lacks, then rewrites
+# lazy-lock.json from the commits checked out, so plugins installed earlier
+# replace their pins. A first start installs what is missing; the pinned lock is
+# then written back, and restore moves every plugin to it. A failed start shows
+# up in restore's own check.
+nvim --headless +qa >"$restore_log" 2>&1 || true
+cat >"$HOME/.config/nvim/lazy-lock.json" <<'LOCK'
+{{ include "dot_config/nvim/lazy-lock.json" -}}
+LOCK
 if nvim --headless '+Lazy! restore' \
   '+lua local ok, lazy = pcall(require, "lazy"); local failed = {}; if ok then for _, plugin in ipairs(lazy.plugins()) do if not plugin._.installed or require("lazy.core.plugin").has_errors(plugin) then failed[#failed + 1] = plugin.name end end end; if not ok or #failed > 0 then io.stderr:write("Not restored: " .. (ok and table.concat(failed, ", ") or "lazy.nvim did not load") .. "\n"); vim.cmd("cquit 1") end' \
-  +qa >"$restore_log" 2>&1; then
+  +qa >>"$restore_log" 2>&1; then
   drop_log "$restore_log"
   parsers_log="$(new_log treesitter-parsers)"
   if PARSERS="$parsers" nvim --headless \

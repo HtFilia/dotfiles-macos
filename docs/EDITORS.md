@@ -15,6 +15,12 @@ fetches them over HTTPS and needs no key (see below); `:Lazy update` and any
 later clone go over SSH, as Git sends GitHub there, so they need the
 [GitHub key](SSH.md#github-key).
 
+`chezmoi apply` restores the lock whenever it changes. lazy.nvim rewrites
+`lazy-lock.json` from the checked-out commits each time it installs a missing
+plugin, so the apply starts Neovim once to install what is missing, writes
+the repository's lock back, then runs `:Lazy restore`. `just verify` fails
+and names the plugins that are not at their locked commit.
+
 `:Lazy restore` returns to the lock. `:Lazy update` changes the plugins and the
 deployed `lazy-lock.json`; `chezmoi diff` then shows the new lock, and
 `chezmoi re-add ~/.config/nvim/lazy-lock.json` brings it into the repository
