@@ -67,9 +67,9 @@ bash tests/shell.sh
 bash tests/shell-functions.sh
 
 step 'Palette'
-bash tests/palette.sh
 uv run scripts/palette.py --check
 echo 'ok - generated palette files are current'
+bash tests/palette.sh
 # Hand-written colours belong to the palette: every #RRGGBB in these files must
 # be a value of palette/*.toml. Files that do not exist yet are skipped.
 palette_hex="$(grep -ohE '#[0-9A-Fa-f]{6}' palette/*.toml | tr 'a-f' 'A-F' | sort -u)"

@@ -6,22 +6,28 @@ set -euo pipefail
 cd "$root"
 
 step 'Palette generator'
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+out="$tmp/out"
+mkdir -p "$out"
+
+# Generation goes to a scratch root: the tests never write the repository.
 status=0
-uv run scripts/palette.py >/dev/null 2>&1 || status=$?
+PALETTE_OUT="$out" uv run scripts/palette.py >/dev/null 2>&1 || status=$?
 check 'generator runs' 0 "$status"
 
 header='Generated from palette/kiln-calm.toml; do not edit.'
-rex='home/dot_config/rex/themes/Kiln Calm'
-lua=home/dot_config/nvim/lua/palette.lua
-delta=home/dot_config/git/delta-palette
-line=home/dot_claude/statusline-palette.sh
+rex="$out/home/dot_config/rex/themes/Kiln Calm"
+lua="$out/home/dot_config/nvim/lua/palette.lua"
+delta="$out/home/dot_config/git/delta-palette"
+line="$out/home/dot_claude/statusline-palette.sh"
 
 for file in "$rex" "$lua" "$delta" "$line"; do
   if [[ -f $file ]]; then
     first="$(head -n1 "$file")"
-    check "$file starts with the header" yes "$([[ $first == *"$header" ]] && echo yes || echo no)"
+    check "${file#"$out"/} starts with the header" yes "$([[ $first == *"$header" ]] && echo yes || echo no)"
   else
-    check "$file exists" yes no
+    check "${file#"$out"/} exists" yes no
   fi
 done
 
@@ -47,18 +53,27 @@ check 'status line palette has 11 colours' 11 "$names"
 
 status=0
 uv run scripts/palette.py --check >/dev/null 2>&1 || status=$?
-check '--check passes on a fresh tree' 0 "$status"
+check '--check passes on the repository' 0 "$status"
 
-tmp="$(mktemp -d)"
-trap 'rm -rf "$tmp"' EXIT
-cp palette/kiln-calm.toml "$tmp/"
-sed -e 's/^color1 = "#EC775F"/color1 = "#EC775E"/' palette/kiln-calm.toml >"$tmp/kiln-calm.toml"
+mkdir "$tmp/src"
+sed -e 's/^color1 = "#EC775F"/color1 = "#EC775E"/' palette/kiln-calm.toml >"$tmp/src/kiln-calm.toml"
 status=0
-PALETTE_DIR="$tmp" uv run scripts/palette.py --check >/dev/null 2>&1 || status=$?
+PALETTE_DIR="$tmp/src" uv run scripts/palette.py --check >/dev/null 2>&1 || status=$?
 check '--check exits 1 when a colour changes' 1 "$status"
 
-sed -e 's/^color1 = "#EC775F"/color1 = "red"/' palette/kiln-calm.toml >"$tmp/kiln-calm.toml"
-out="$(PALETTE_DIR="$tmp" uv run scripts/palette.py 2>&1 || true)"
-check 'a bad value is named' yes "$([[ $out == *color1* ]] && echo yes || echo no)"
+sed -e 's/^color1 = "#EC775F"/color1 = "red"/' palette/kiln-calm.toml >"$tmp/src/kiln-calm.toml"
+msg="$(PALETTE_DIR="$tmp/src" PALETTE_OUT="$tmp/bad" uv run scripts/palette.py 2>&1 || true)"
+check 'a bad value is named' yes "$([[ $msg == *color1* ]] && echo yes || echo no)"
+
+status=0
+PALETTE_DIR="$tmp/src" uv run scripts/palette.py >/dev/null 2>&1 || status=$?
+check 'PALETTE_DIR without PALETTE_OUT refuses to write' 1 "$status"
+
+# The gate catches a hand-edited generated file.
+check '--check passes on the scratch output' 0 "$(PALETTE_OUT="$out" uv run scripts/palette.py --check >/dev/null 2>&1 && echo 0 || echo 1)"
+sed -e 's/#C3B2D8/#C3B2D9/' "$lua" >"$lua.new" && mv "$lua.new" "$lua"
+status=0
+PALETTE_OUT="$out" uv run scripts/palette.py --check >/dev/null 2>&1 || status=$?
+check '--check exits 1 on a hand-edited generated file' 1 "$status"
 
 finish

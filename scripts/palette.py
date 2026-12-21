@@ -8,7 +8,10 @@ Usage: uv run scripts/palette.py [--check]
 Writes the Rex theme, the Neovim palette, the delta palette and the Claude
 Code status line palette. With --check it writes nothing and exits 1 when a
 file differs from what the palette would generate. PALETTE_DIR overrides the
-directory that holds the single palette .toml file.
+directory that holds the single palette .toml file, and PALETTE_OUT the
+root the generated files are written to or checked in (default: the
+repository). Writing with PALETTE_DIR set requires PALETTE_OUT, so a
+substitute palette can never overwrite the repository's files.
 """
 
 import os
@@ -98,19 +101,22 @@ def find_source() -> Path:
 
 def main() -> int:
     check = "--check" in sys.argv[1:]
+    out_root = Path(os.environ.get("PALETTE_OUT") or ROOT)
+    if not check and os.environ.get("PALETTE_DIR") and not os.environ.get("PALETTE_OUT"):
+        sys.exit("palette: PALETTE_DIR without --check needs PALETTE_OUT; refusing to write the repository")
     source = find_source()
     p = tomllib.loads(source.read_text())
     validate(p)
     name = source.name
     outputs = {
-        ROOT / "home/dot_config/rex/themes" / p["name"]: rex_theme(p, name),
-        ROOT / "home/dot_config/nvim/lua/palette.lua": nvim_palette(p, name),
-        ROOT / "home/dot_config/git/delta-palette": delta_palette(p, name),
-        ROOT / "home/dot_claude/statusline-palette.sh": statusline_palette(p, name),
+        out_root / "home/dot_config/rex/themes" / p["name"]: rex_theme(p, name),
+        out_root / "home/dot_config/nvim/lua/palette.lua": nvim_palette(p, name),
+        out_root / "home/dot_config/git/delta-palette": delta_palette(p, name),
+        out_root / "home/dot_claude/statusline-palette.sh": statusline_palette(p, name),
     }
     drift = False
     for path, text in outputs.items():
-        rel = path.relative_to(ROOT)
+        rel = path.relative_to(out_root)
         if check:
             if not path.exists() or path.read_text() != text:
                 print(f"out of date: {rel}", file=sys.stderr)
