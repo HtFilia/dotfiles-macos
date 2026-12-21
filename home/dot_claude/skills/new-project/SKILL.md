@@ -14,10 +14,10 @@ one numbered message for anything missing, with a recommended answer each.
    (starts on `main`), and do all the work on `feat/initial`.
 2. Stack:
    - **Python:** `uv init --package NAME`, pin the Python version the
-     libraries support (3.14 unless a GPU or ML library needs older), add
+     libraries support (the newest, installed by uv, unless a library needs older), add
      `pyrefly` as a dev dependency with `[tool.pyrefly]` in `pyproject.toml`
-     (`project-includes = ["src"]`). Polars for data. PyTorch from the CUDA
-     index if the GPU is used.
+     (`project-includes = ["src"]`). Polars for data. PyTorch from the default
+     PyPI wheels (GPU through MPS, no CUDA) if needed.
    - **Rust:** `cargo init`, `[profile.release]` with `debug = 1` if
      profiling matters.
    - **TypeScript:** the framework's own creator, then `strict: true` and a
@@ -25,7 +25,7 @@ one numbered message for anything missing, with a recommended answer each.
 3. `justfile` with a commented recipe per task: `default` (`@just --list`),
    `run`, `dev` when there is a server, `check` (type checker or clippy),
    `test` once the POC is validated, `install` for a tool the user launches
-   daily (`uv tool install --editable .`, a KDE desktop entry for GUI apps).
+   daily (`uv tool install --editable .`).
 4. Fake data: a `fake` or `data` module generating data that matches the
    app's schema from a seed parameter (`numpy.random.default_rng(seed)`,
    Faker).

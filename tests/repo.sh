@@ -44,6 +44,13 @@ for file in "${files[@]}"; do
 done
 # Formatting follows .editorconfig (two spaces, indented case branches).
 shfmt -d "${dirs[@]}"
+# The Claude Code status line is a deployed script, linted like the others.
+shellcheck -x -P SCRIPTDIR --shell=bash home/dot_claude/executable_statusline.sh
+shfmt -d home/dot_claude/executable_statusline.sh
+# Syntax only: py_compile would leave a __pycache__ that chezmoi deploys.
+python3 -I -c 'import ast, sys; [ast.parse(open(f).read(), f) for f in sys.argv[1:]]' home/dot_claude/hooks/*.py
+# The rendered settings merge script is POSIX sh.
+chezmoi --source "$root" execute-template <home/dot_claude/modify_settings.json.tmpl | shellcheck --shell=sh -
 echo 'ok - scripts pass ShellCheck and shfmt'
 
 step 'Rendered run scripts'
@@ -114,7 +121,8 @@ for path in home/dot_zshrc.local home/dot_zshrc.settings home/dot_zshenv.local h
   home/dot_config/starship.local.toml home/dot_config/ripgrep/config.local \
   home/dot_config/lazygit/config.local.yml home/dot_config/navi/config.local.yaml \
   home/dot_config/tealdeer/config.local.toml home/dot_config/yazi/yazi.local.toml \
-  home/dot_config/yazi/theme.local.toml home/dot_config/yazi/keymap.local.toml; do
+  home/dot_config/yazi/theme.local.toml home/dot_config/yazi/keymap.local.toml \
+  home/dot_claude/settings.machine.json; do
   git check-ignore -q "$path" || {
     printf 'not ignored: %s\n' "$path"
     exit 1

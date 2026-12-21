@@ -181,7 +181,7 @@ IFS=$'\x1f' read -r model effort name folder directory cost burn seconds added r
   ] | join("\u001f")')
 
 # The tests set the clock.
-now="${CLAUDE_STATUSLINE_NOW:-$EPOCHSECONDS}"
+now="${CLAUDE_STATUSLINE_NOW:-${EPOCHSECONDS:-$(date +%s)}}"
 max_width=10000
 if [[ "${COLUMNS:-}" =~ ^[0-9]+$ ]] && ((COLUMNS > 4)); then
   # Claude Code cuts a line that comes closer than four columns to the edge.

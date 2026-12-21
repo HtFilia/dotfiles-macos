@@ -4,19 +4,10 @@
 # The expected lines hold literal prices such as '$4.82'.
 # shellcheck disable=SC2016
 set -euo pipefail
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+# shellcheck source=lib.sh
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 script="$root/home/dot_claude/executable_statusline.sh"
 now=1800000000
-failures=0
-check() {
-  local label="$1" expected="$2" actual="$3"
-  if [[ "$actual" == "$expected" ]]; then
-    printf 'ok - %s\n' "$label"
-  else
-    printf 'FAIL - %s: expected %q, got %q\n' "$label" "$expected" "$actual"
-    failures=$((failures + 1))
-  fi
-}
 # shellcheck source=../home/dot_claude/statusline-palette.sh
 source "$root/home/dot_claude/statusline-palette.sh"
 # rgb NAME: the 24-bit colour parameters of a palette colour, such as 195;178;216.
@@ -98,4 +89,11 @@ check 'no branch outside a repository' 'Opus 5.5  │  origin' \
 # The meter lights one cell per level: count the cells in the lit colours.
 lit() { raw "{\"effort\":{\"level\":\"$1\"}}" | grep -o '38;2;[0-9;]*m▰' | grep -cv "38;2;$(rgb empty)m"; }
 check 'the meter lights 1 to 5 cells from low to max' '1 2 3 4 5' "$(lit low) $(lit medium) $(lit high) $(lit xhigh) $(lit max)"
-((failures == 0))
+
+# Claude Code may run with the system PATH, so with macOS's bash 3.2 and no
+# CLAUDE_STATUSLINE_NOW: it must still print.
+status=0
+system_out="$(env -u COLUMNS -u CLAUDE_STATUSLINE_NOW PATH=/usr/bin:/bin /bin/bash "$script" <<<'{"model":{"display_name":"Opus 5.5"}}' 2>&1)" || status=$?
+check 'the system bash runs it without a fixed clock' '0|yes' \
+  "$status|$([[ -n $system_out ]] && echo yes || echo no)"
+finish

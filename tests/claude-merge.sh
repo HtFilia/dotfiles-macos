@@ -69,4 +69,17 @@ check 'no Linux service entry in the allow list' 0 \
   "$(jq '[.permissions.allow[] | select(test("systemctl|journalctl|podman"))] | length' "$home/mac-out.json")"
 check 'the marketplace is the dotfiles directory under the home directory' "$HOME/.local/share/claude-plugins" \
   "$(jq -r '.extraKnownMarketplaces.dotfiles.source.path' "$home/mac-out.json")"
+
+# chezmoi deletes a target when a modify_ script prints nothing and exits 0:
+# a node that prints nothing, or fails, must make the script fail instead.
+mkdir -p "$home/shim-empty" "$home/shim-fail"
+printf '#!/bin/sh\nexit 0\n' >"$home/shim-empty/node"
+printf '#!/bin/sh\necho boom >&2\nexit 3\n' >"$home/shim-fail/node"
+chmod +x "$home/shim-empty/node" "$home/shim-fail/node"
+for mode in empty fail; do
+  status=0
+  out="$(PATH="$home/shim-$mode:$PATH" HOME="$home" sh "$home/settings.sh" <"$home/mac.json" 2>"$home/err-$mode")" || status=$?
+  check "a node that ${mode}s makes the merge exit non-zero, printing nothing" '1|' "$status|$out"
+  check "the $mode failure is explained on stderr" yes "$([[ -s $home/err-$mode ]] && echo yes || echo no)"
+done
 finish
