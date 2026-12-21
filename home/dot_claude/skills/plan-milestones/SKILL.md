@@ -14,8 +14,7 @@ one. Don't ask what the repository already answers.
 
 - One message, questions numbered, each with 2–4 options and your
   recommendation marked, so the user can answer "1. A 2. yes 3. your call".
-- For taste questions, render options instead of describing them
-  (`options-lookbook` skill).
+- For taste questions, render options instead of describing them.
 - The user often adds constraints in the answers (for example "keep it
   modular for later workflows", "AZERTY"). Carry them into the plan
   explicitly.
@@ -47,6 +46,7 @@ Don't re-ask a recorded decision.
 - One branch per milestone, stacked (`topic/m0-…`, `topic/m1-…`), a
   Conventional Commit (or the repository's convention) per working step.
 - At the end of each milestone, verify it (type check, tests if the project
-  is validated, run the app) and report in two or three lines.
+  is validated, run the app) and report the result and any deviation from
+  the plan.
 - When the user's feedback changes a decision, update `## Decisions` in the
   same commit as the change.
