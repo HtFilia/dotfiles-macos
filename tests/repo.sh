@@ -100,6 +100,9 @@ rust_script="$(chezmoi --source "$root" execute-template --override-data '{"chez
 check 'the Rust script uses the keg-only rustup' yes "$(contains "$rust_script" '/opt/homebrew/opt/rustup/bin/rustup')"
 check 'colorscheme is kiln-calm' yes "$(contains "$(cat home/dot_config/nvim/lua/plugins/core.lua)" 'vim.g.colors_name = "kiln-calm"')"
 
+step 'Git and SSH'
+bash tests/git-ssh.sh
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.

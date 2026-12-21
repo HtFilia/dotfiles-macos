@@ -22,3 +22,12 @@ finish() {
     exit 1
   fi
 }
+
+# deploy DEST: apply the repository into a throwaway destination. HOME and
+# XDG_CONFIG_HOME point into DEST so chezmoi reads and writes no real state;
+# scripts and externals never run.
+deploy() {
+  local dest=$1
+  HOME="$dest" XDG_CONFIG_HOME="$dest/.config" chezmoi --source "$root" --destination "$dest" \
+    init --apply --exclude=scripts,externals --no-tty
+}

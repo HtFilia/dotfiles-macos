@@ -1,0 +1,25 @@
+# Global ignores: operating system and editor files only. Build output,
+# dependencies, logs and secrets belong in each repository's .gitignore.
+
+# Finder metadata (archives and repositories made on a Mac)
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+
+# Thumbnail and folder caches copied from other systems
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+*.swp
+*.swo
+*~
+.netrwhist
+[._]*.s[a-v][a-z]
+[._]*.sw[a-p]
+**/.claude/settings.local.json
+.playwright-mcp/

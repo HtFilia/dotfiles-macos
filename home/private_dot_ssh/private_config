@@ -1,0 +1,14 @@
+# ~/.ssh/config - managed by chezmoi.
+# Hosts and identities for this machine come first, so their values win.
+Include ~/.ssh/config.local
+
+# GitHub uses its own key; the first connection adds it to the
+# session's SSH agent.
+Host github.com
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/github
+    IdentitiesOnly yes
+    AddKeysToAgent yes
+    PreferredAuthentications publickey
+    PasswordAuthentication no

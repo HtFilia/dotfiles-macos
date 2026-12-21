@@ -1,0 +1,104 @@
+# Git settings shared by every machine. Git reads this file before
+# ~/.gitconfig, so ~/.gitconfig (where `git config --global` writes) wins,
+# and ~/.gitconfig.local, included at the end, wins over this file.
+
+[init]
+    defaultBranch = main
+
+[core]
+    editor = nvim
+    autocrlf = input
+    pager = delta
+    excludesfile = ~/.config/git/ignore
+    attributesfile = ~/.config/git/attributes
+
+[interactive]
+    diffFilter = delta --color-only
+
+[delta]
+    navigate = true
+    line-numbers = true
+    side-by-side = false
+    # Syntax colours from the terminal palette; the line backgrounds come from
+    # the include after this section.
+    syntax-theme = "ansi"
+    features = decorations
+
+# delta's line backgrounds, generated from the palette.
+[include]
+    path = delta-palette
+
+[delta "decorations"]
+    commit-decoration-style = "magenta box ul"
+    file-style = bold
+    file-decoration-style = "magenta ul"
+    hunk-header-decoration-style = "magenta box"
+
+[merge]
+    conflictstyle = zdiff3
+    tool = nvim
+
+[mergetool "nvim"]
+    cmd = nvim -d \"$LOCAL\" \"$REMOTE\" \"$MERGED\" -c '$wincmd w' -c 'wincmd J'
+
+[diff]
+    colorMoved = default
+    algorithm = histogram
+
+[pull]
+    rebase = true
+
+[push]
+    default = current
+    autoSetupRemote = true
+    followTags = true
+
+# All GitHub traffic goes over SSH, with the key selected in ~/.ssh/config.
+[url "git@github.com:"]
+    insteadOf = https://github.com/
+
+[rebase]
+    autoStash = true
+    autoSquash = true
+
+[fetch]
+    prune = true
+
+[color]
+    ui = auto
+
+[column]
+    ui = auto
+
+[branch]
+    sort = -committerdate
+
+[tag]
+    sort = version:refname
+
+[help]
+    autocorrect = prompt
+
+[rerere]
+    enabled = true
+
+[commit]
+    verbose = true
+
+[log]
+    date = iso
+
+[alias]
+    s = status -sb
+    lg = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit
+    lga = log --graph --pretty=format:'%Cred%h%Creset -%C(yellow)%d%Creset %s %Cgreen(%cr) %C(bold blue)<%an>%Creset' --abbrev-commit --all
+    last = log -1 HEAD --stat
+    undo = reset --soft HEAD^
+    amend = commit --amend --no-edit
+    br = branch --sort=-committerdate
+    cleanup = "!f() { base=${1:-$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD)}; base=${base#origin/}; base=${base:-main}; branches=$(git for-each-ref --merged=\"$base\" --format='%(refname:short)' refs/heads) || return; printf '%s\\n' \"$branches\" | while IFS= read -r branch; do case \"$branch\" in \"\"|main|master|develop) continue;; esac; git branch -d -- \"$branch\"; done; }; f"
+    aliases = config --get-regexp alias
+
+[include]
+    path = ~/.config/git/difftastic
+    path = ~/.gitconfig.local
