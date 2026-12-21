@@ -20,6 +20,27 @@ errors="$(chezmoi --source "$root" execute-template --init --override-data "$lin
 check 'linux/amd64 is refused' yes "$([[ $status -ne 0 ]] && echo yes || echo no)"
 check 'the refusal says why' yes "$(contains "$errors" 'this repository installs one Apple Silicon Mac')"
 
+step 'deploy refuses an unsafe destination'
+# Each attempt runs with a fake HOME, so a broken guard writes there, never
+# into the real home.
+fake="$(mktemp -d)"
+mkdir "$fake/home" "$fake/empty"
+ln -s "$fake/home" "$fake/home-link"
+refuses() { (HOME="$fake/home" && deploy "$1") >/dev/null 2>&1 && echo no || echo yes; }
+check 'deploy "" refuses' yes "$(refuses '')"
+check 'deploy into a missing directory refuses' yes "$(refuses "$fake/missing")"
+check 'deploy into the home directory refuses' yes "$(refuses "$fake/home")"
+check 'deploy into a link to the home directory refuses' yes "$(refuses "$fake/home-link")"
+check 'deploy into a parent of the home directory refuses' yes "$(refuses "$fake")"
+check 'the refused deploys wrote nothing' '' "$(find "$fake" -mindepth 1 -not -name home -not -name home-link -not -name empty)$(find "$fake/home" "$fake/empty" -mindepth 1)"
+# zsh has no BASH_SOURCE: sourced there, lib.sh once took the checkout's parent
+# directory for the source and chezmoi ran git init in it.
+status=0
+(cd "$fake/empty" && HOME="$fake/home" zsh -fc "source '$root/tests/lib.sh'") >/dev/null 2>&1 || status=$?
+check 'tests/lib.sh refuses to be sourced from zsh' 1 "$status"
+check 'and creates nothing' '' "$(find "$fake/empty" "$fake/home" -mindepth 1)"
+rm -rf "$fake"
+
 step 'Workflow lint'
 if compgen -G '.github/workflows/*' >/dev/null; then
   actionlint

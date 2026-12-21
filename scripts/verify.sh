@@ -46,18 +46,18 @@ available() { command -v "$1"; }
 # under DIR PATH: PATH is inside DIR.
 under() { [[ $2 == "$1"/* ]]; }
 
-# The commands of the Brewfile's formulae. Most share the formula's name; the
-# others are neovim: nvim, ripgrep: rg, git-delta: delta, difftastic: difft,
-# tealdeer: tldr, tree-sitter-cli: tree-sitter, poppler: pdftoppm (yazi's PDF
-# previews), uv: uv and uvx, node: node and npm, yazi: yazi and ya, llvm:
-# clang-format and clang-tidy (keg-only, last on PATH). rustup is in the
-# second list. The casks and the zsh plugins (zsh-autosuggestions,
-# zsh-syntax-highlighting, fzf-tab) provide no command; zsh checks the plugins
-# below.
+# The commands of the Brewfile's formulae and casks. Most share the formula's
+# name; the others are neovim: nvim, ripgrep: rg, git-delta: delta,
+# difftastic: difft, tealdeer: tldr, tree-sitter-cli: tree-sitter, poppler:
+# pdftoppm (yazi's PDF previews), uv: uv and uvx, node: node and npm, yazi:
+# yazi and ya, llvm: clang-format and clang-tidy (keg-only, last on PATH), and
+# the claude-code cask: claude. rustup is in the second list. The font casks
+# and the zsh plugins (zsh-autosuggestions, zsh-syntax-highlighting, fzf-tab)
+# provide no command; zsh checks the plugins below.
 commands=(zsh chezmoi git bash gh nvim starship lazygit fzf rg fd bat eza zoxide delta difft
   jq yq just htop uv uvx node npm go cmake ninja clang-format clang-tidy luajit
   shellcheck shfmt gitleaks actionlint tldr navi yazi ya pdftoppm ffmpeg tree-sitter
-  procs gping hyperfine dust)
+  procs gping hyperfine dust claude)
 # The language servers and debuggers Neovim uses, and Rust's tools.
 commands+=(pyrefly ruff bash-language-server typescript-language-server rust-analyzer clangd lldb rustup cargo)
 for tool in "${commands[@]}"; do
@@ -67,6 +67,9 @@ check "cargo is rustup's, in /opt/homebrew/opt/rustup/bin (${cargo_path:-not fou
   under /opt/homebrew/opt/rustup/bin "$cargo_path"
 check "clangd and lldb are Apple's, in /usr/bin" \
   bash -c '[[ "$(command -v clangd)" == /usr/bin/clangd && "$(command -v lldb)" == /usr/bin/lldb ]]'
+# macOS ships these too, in /bin and /usr/bin: the formulae must come first.
+check "zsh, git, bash and jq are Homebrew's, in /opt/homebrew/bin" \
+  bash -c 'for tool in zsh git bash jq; do [[ "$(command -v "$tool")" == "/opt/homebrew/bin/$tool" ]] || exit 1; done'
 
 check 'managed files match the source state' chezmoi verify
 # ssh -G prints the IdentityFile as written in the config, tilde included.

@@ -11,6 +11,7 @@ jobs:
   check:
     name: Check the repository
     runs-on: macos-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -19,9 +20,9 @@ jobs:
           # gitleaks scans the whole history.
           fetch-depth: 0
 
-      # What tests/repo.sh runs beyond the runner's git, jq and Python. The
-      # runner's node@24 is linked where the node formula links, so it is
-      # unlinked first.
+      # What tests/repo.sh runs beyond the runner's git and Python. The runner's
+      # node@24 is linked where the node formula links, so it is unlinked
+      # first.
       - name: Install the tools the checks run
         run: |
           for keg in $(brew list --formula -1 | grep '^node@' || true); do brew unlink "$keg"; done

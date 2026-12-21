@@ -2,14 +2,14 @@
 # Install the dotfiles from scratch with the README commands, from a clone of
 # the committed HEAD, then check the machine with tests/machine.sh. It installs
 # into the home directory and Homebrew of the machine it runs on, so it runs
-# only on a CI runner (CI=true); .github/workflows/ci.yml names the tested
-# commit's branch first.
+# only on a GitHub Actions runner (CI=true and GITHUB_ACTIONS=true);
+# .github/workflows/ci.yml names the tested commit's branch first.
 set -euo pipefail
-root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-if [[ "${CI:-}" != true ]]; then
+if [[ "${CI:-}" != true || "${GITHUB_ACTIONS:-}" != true ]]; then
   echo 'tests/install.sh only runs in CI' >&2
   exit 1
 fi
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 # chezmoi clones the checked-out branch, and chezmoi update pulls it again.
 git -C "$root" symbolic-ref -q HEAD >/dev/null || {
   echo 'tests/install.sh: the checkout has no branch; run git switch -c ci-test first' >&2
