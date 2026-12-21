@@ -41,10 +41,12 @@ printf 'const count: number = 1;\n' >"$work/sample.ts"
 mkdir -p "$work/src"
 printf '[package]\nname = "sample"\nversion = "0.1.0"\nedition = "2021"\n' >"$work/Cargo.toml"
 printf 'fn main() {}\n' >"$work/src/main.rs"
+printf 'int main() { return 0; }\n' >"$work/sample.cpp"
 expect_servers sample.py pyrefly,ruff
 expect_servers sample.sh bashls
 expect_servers sample.ts ts_ls
 expect_servers src/main.rs rust_analyzer
+expect_servers sample.cpp clangd
 
 step 'Keys'
 # ( and ) reach the mappings under [ and ] (AZERTY has no unshifted bracket).

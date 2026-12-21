@@ -6,7 +6,7 @@
 # directory. Homebrew's rustup is keg-only: its bin comes first, so its
 # components, not Homebrew's rust formula, are used.
 set -euo pipefail
-PATH="/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+PATH="$HOME/.local/bin:/opt/homebrew/opt/rustup/bin:/opt/homebrew/bin:$PATH"
 
 uv_tools=(
 {{- range $editor.uv }}
