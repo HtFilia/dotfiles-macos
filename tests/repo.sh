@@ -133,6 +133,12 @@ check 'the Rust script always makes stable the default' yes \
   "$(grep -qx '"$rustup" default stable' <<<"$rust_script" && echo yes || echo no)"
 lock_sum="$(shasum -a 256 home/dot_config/nvim/lazy-lock.json | cut -d' ' -f1)"
 check 'the editor tools run again when lazy-lock.json changes' yes "$(contains "$editor_data" "# lazy-lock $lock_sum")"
+# lazy.nvim never installs a disabled plugin but keeps its lock entry, which
+# just verify would then report as off its pin.
+disabled="$(sed -nE 's/.*\{ *"[^"/]+\/([^"]+)", *enabled = false *\}.*/\1/p' home/dot_config/nvim/lua/plugins/*.lua)"
+check 'the plugins the Neovim config disables are found' yes "$([[ -n $disabled ]] && echo yes || echo no)"
+check 'lazy-lock.json pins no disabled plugin' '' \
+  "$(for name in $disabled; do jq -e --arg name "$name" 'has($name)' home/dot_config/nvim/lazy-lock.json >/dev/null && echo "$name"; done)"
 check 'colorscheme is kiln-calm' yes "$(contains "$(cat home/dot_config/nvim/lua/plugins/core.lua)" 'vim.g.colors_name = "kiln-calm"')"
 
 step 'Git and SSH'
