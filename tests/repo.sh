@@ -62,6 +62,10 @@ done
 step 'Brewfile'
 bash tests/brewfile.sh
 
+step 'zsh'
+bash tests/shell.sh
+bash tests/shell-functions.sh
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.

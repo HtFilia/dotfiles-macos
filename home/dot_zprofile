@@ -1,0 +1,4 @@
+# Login shells: Homebrew's environment, then the PATH order again, because
+# /etc/zprofile and `brew shellenv` both reorder PATH.
+eval "$(/opt/homebrew/bin/brew shellenv)"
+[[ -f "$HOME/.config/zsh/path.zsh" ]] && source "$HOME/.config/zsh/path.zsh"
