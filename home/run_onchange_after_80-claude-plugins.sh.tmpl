@@ -24,23 +24,35 @@ logs="${logs%/}"
 new_log() { mktemp "$logs/dotfiles-$1.XXXXXX" 2>/dev/null || echo /dev/null; }
 drop_log() { if [[ $1 != /dev/null ]]; then rm -f -- "$1"; fi; }
 
-# add fails once the marketplace is known; update then reads it again.
-log="$(new_log claude-marketplace)"
-if claude plugin marketplace add "$HOME/.local/share/claude-plugins" >"$log" 2>&1 ||
-  claude plugin marketplace update dotfiles >>"$log" 2>&1; then
-  drop_log "$log"
-else
-  echo "Warning: the dotfiles marketplace of Claude Code plugins was neither added nor updated (log: $log), so its plugins may be missing or stale. Once the cause is fixed, run: claude plugin marketplace update dotfiles" >&2
-fi
+# marketplace NAME SOURCE: add a marketplace, or update it when it is known
+# already (add then fails).
+marketplace() {
+  local log
+  log="$(new_log "claude-marketplace-$1")"
+  if claude plugin marketplace add "$2" >"$log" 2>&1 ||
+    claude plugin marketplace update "$1" >>"$log" 2>&1; then
+    drop_log "$log"
+  else
+    echo "Warning: the Claude Code marketplace $1 was neither added nor updated (log: $log), so its plugins may be missing or stale. Once the cause is fixed, run: claude plugin marketplace add $2" >&2
+  fi
+}
+# Claude Code registers its official marketplace in its first interactive
+# session; a machine that has not had one yet (a fresh Mac, CI) needs it added.
+marketplace claude-plugins-official anthropics/claude-plugins-official
+marketplace dotfiles "$HOME/.local/share/claude-plugins"
+
 for plugin in{{ range $name, $enabled := (includeTemplate "claude/plugins.json" . | fromJson).enabledPlugins }}{{ if $enabled }} {{ $name }}{{ end }}{{ end }}; do
   log="$(new_log "claude-plugin-${plugin%@*}")"
-  if claude plugin install "$plugin" --scope user >"$log" 2>&1; then
+  # install leaves an installed plugin as it is, and may report it as an
+  # error: update then proves the plugin is there.
+  if claude plugin install "$plugin" --scope user >"$log" 2>&1 ||
+    claude plugin update "$plugin" >>"$log" 2>&1; then
     drop_log "$log"
   else
     echo "Warning: the Claude Code plugin $plugin was not installed (log: $log). Once the cause is fixed, run: claude plugin install $plugin --scope user" >&2
     continue
   fi
   # A plugin of the dotfiles' own marketplace may have changed since it was
-  # installed: install leaves an installed plugin as it is.
+  # installed.
   if [[ "$plugin" == *@dotfiles ]]; then claude plugin update "$plugin" >/dev/null 2>&1 || true; fi
 done

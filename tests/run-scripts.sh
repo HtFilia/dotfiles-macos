@@ -34,11 +34,16 @@ if [ "$step" = "$FAIL" ]; then
   exit 1
 fi
 EOF
+# claude records its calls; FAIL makes install (and, unless INSTALLED is set,
+# update) of that plugin fail, as for a plugin that cannot be installed.
 cat >"$bin/claude" <<'EOF'
 #!/bin/sh
-if [ "$1 $2" = 'plugin install' ] && [ "$3" = "$FAIL" ]; then
-  echo "error installing $3" >&2
-  exit 1
+echo "$*" >>"$CALLS"
+if [ "$1" = plugin ] && [ "$3" = "$FAIL" ]; then
+  if [ "$2" = install ] || { [ "$2" = update ] && [ -z "$INSTALLED" ]; }; then
+    echo "error installing $3" >&2
+    exit 1
+  fi
 fi
 EOF
 chmod +x "$bin"/*
@@ -80,6 +85,11 @@ check 'its log holds the error' yes "$(logged 'error installing playwright@dotfi
 check 'the other plugins raise no warning' 1 "$(grep -c . "$work/stderr")"
 rm -rf "$TMPDIR" && mkdir -p "$TMPDIR"
 check 'every plugin installs' '0|' "$(run claude-plugins.sh none)|$(cat "$work/stderr")"
+check 'and leaves no log' '' "$(ls -A "$TMPDIR")"
+check 'the official marketplace is added first' 'plugin marketplace add anthropics/claude-plugins-official' "$(head -n 1 "$CALLS")"
+check 'then the dotfiles marketplace' "plugin marketplace add $HOME/.local/share/claude-plugins" "$(sed -n 2p "$CALLS")"
+check 'an installed plugin whose install errors raises no warning' '0|' \
+  "$(INSTALLED=1 run claude-plugins.sh playwright@dotfiles)|$(cat "$work/stderr")"
 check 'and leaves no log' '' "$(ls -A "$TMPDIR")"
 
 finish
