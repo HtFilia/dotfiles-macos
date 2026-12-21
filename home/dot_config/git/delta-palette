@@ -1,0 +1,6 @@
+# Generated from palette/kiln-calm.toml; do not edit.
+[delta]
+    plus-style = syntax "#15271E"
+    plus-emph-style = syntax "#18392A"
+    minus-style = syntax "#301D19"
+    minus-emph-style = syntax "#472822"

@@ -66,6 +66,30 @@ step 'zsh'
 bash tests/shell.sh
 bash tests/shell-functions.sh
 
+step 'Palette'
+bash tests/palette.sh
+uv run scripts/palette.py --check
+echo 'ok - generated palette files are current'
+# Hand-written colours belong to the palette: every #RRGGBB in these files must
+# be a value of palette/*.toml. Files that do not exist yet are skipped.
+palette_hex="$(grep -ohE '#[0-9A-Fa-f]{6}' palette/*.toml | tr 'a-f' 'A-F' | sort -u)"
+scan=()
+for file in home/.chezmoitemplates/managed/* home/dot_zshrc.tmpl home/dot_config/git/config home/dot_claude/executable_statusline.sh; do
+  [[ -f $file ]] && scan+=("$file")
+done
+stray=0
+for file in "${scan[@]}"; do
+  while IFS= read -r hex; do
+    [[ -z $hex ]] && continue
+    if ! grep -qxF -- "$(tr 'a-f' 'A-F' <<<"$hex")" <<<"$palette_hex"; then
+      echo "FAIL - $file: $hex is not in the palette"
+      stray=1
+    fi
+  done < <(grep -ohE '#[0-9A-Fa-f]{6}\b' "$file" || true)
+done
+[[ $stray -eq 0 ]] || exit 1
+echo "ok - hand-written colours belong to the palette (${#scan[@]} files)"
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.

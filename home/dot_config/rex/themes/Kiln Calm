@@ -1,0 +1,23 @@
+# Generated from palette/kiln-calm.toml; do not edit.
+palette = 0=#211C18
+palette = 1=#EC775F
+palette = 2=#94C299
+palette = 3=#D5B44C
+palette = 4=#8EB9E2
+palette = 5=#BFA9DB
+palette = 6=#82CBBE
+palette = 7=#BFB7B2
+palette = 8=#948880
+palette = 9=#FA9A85
+palette = 10=#AFD7B4
+palette = 11=#E3C978
+palette = 12=#AFD2F4
+palette = 13=#D7C4EE
+palette = 14=#A9E2D7
+palette = 15=#F7F2EF
+background = #17110E
+foreground = #E0D7D2
+cursor-color = #F5AE39
+cursor-text = #17110E
+selection-background = #4A3A25
+selection-foreground = #F7F2EF
