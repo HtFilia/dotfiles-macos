@@ -1,0 +1,60 @@
+name = "Kiln Calm"
+# Low stimulus. Syntax whispers, problems speak: code colours are muted and
+# equal in weight, so only errors, warnings and the cursor carry real
+# saturation. Built for long focus sessions.
+#
+# Designed in OKLCH (lightness, chroma, hue), which is why roles of equal
+# weight look equal: background L 0.185 C 0.011 h 55 (warm clay); text
+# L 0.885; comments L 0.635; syntax L 0.79 C 0.055; terminal colours L 0.77
+# C 0.075; alerts (red, yellow) L 0.70 C 0.15; cursor amber L 0.80 C 0.15.
+# One hue per meaning: red 33 (vermilion: errors, deletions), orange 58,
+# amber 75, yellow 92 (warnings), green 148 (success, additions), teal 182,
+# blue 248, violet 305, rose 12.
+# Measured: text 13.2:1, comments 5.4:1, terminal colours >= 6.6:1, text on
+# selection 9.8:1, text on diff lines >= 8.9:1.
+[ui]
+background = "#17110E"
+foreground = "#E0D7D2"
+cursor = "#F5AE39"
+cursor_text = "#17110E"
+selection_background = "#4A3A25"
+selection_foreground = "#F7F2EF"
+[ansi]
+color0 = "#211C18"
+color1 = "#EC775F"
+color2 = "#94C299"
+color3 = "#D5B44C"
+color4 = "#8EB9E2"
+color5 = "#BFA9DB"
+color6 = "#82CBBE"
+color7 = "#BFB7B2"
+color8 = "#948880"
+color9 = "#FA9A85"
+color10 = "#AFD7B4"
+color11 = "#E3C978"
+color12 = "#AFD2F4"
+color13 = "#D7C4EE"
+color14 = "#A9E2D7"
+color15 = "#F7F2EF"
+[base16]
+base00 = "#17110E"
+base01 = "#211C18"
+base02 = "#2F2925"
+base03 = "#948880"
+base04 = "#A39790"
+base05 = "#E0D7D2"
+base06 = "#EDE4DF"
+base07 = "#F7F2EF"
+base08 = "#DBAEA4"
+base09 = "#D6B298"
+base0A = "#CDC099"
+base0B = "#A3C5A7"
+base0C = "#94C7BD"
+base0D = "#A2C2E0"
+base0E = "#C3B2D8"
+base0F = "#CFA9AD"
+[diff]
+plus = "#15271E"
+plus_emph = "#18392A"
+minus = "#301D19"
+minus_emph = "#472822"
