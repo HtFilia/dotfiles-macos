@@ -47,15 +47,9 @@ anything other than macOS on Apple Silicon.
    ```
 
    The dotfiles make Git send all GitHub traffic over SSH with this key
-   ([Git](docs/GIT.md)). The first apply ran before the key existed, so it
-   could not fetch Neovim's plugins and Treesitter parsers from GitHub: it
-   warned and carried on. Once `ssh -T` greets you by name, run the editor
-   tools script again:
-
-   ```sh
-   chezmoi state delete --bucket=entryState --key="$HOME/45-editor-tools.sh"
-   chezmoi apply
-   ```
+   ([Git](docs/GIT.md)). The first apply fetches its public sources (Neovim's
+   plugins and Treesitter parsers, the Claude Code plugins) over HTTPS and
+   needs no key.
 
 5. Set your Git identity, in `~/.gitconfig` (`git config --global
    user.name …`, `user.email …`) or in `~/.gitconfig.local`

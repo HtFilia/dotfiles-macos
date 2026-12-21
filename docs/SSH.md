@@ -23,7 +23,8 @@ which `gh auth refresh` asks for in the browser.
 
 Git reaches GitHub over SSH for every operation, fetches included (see
 [Git](GIT.md)), so the key must exist before `chezmoi update`, a clone from
-GitHub, or Neovim's plugin manager can work.
+GitHub, or Neovim's plugin manager can work. The first apply's install
+scripts are the exception: they fetch public sources over HTTPS.
 
 ## Other hosts and accounts
 

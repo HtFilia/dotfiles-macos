@@ -13,7 +13,7 @@ from `curl` into a shell is Homebrew's own installer, run once by hand from
 | superlogical.com/rex | Rex, downloaded by hand; it updates itself |
 | rustup | The stable Rust toolchain and rust-analyzer, checked against rustup's release manifest |
 | PyPI (through uv), npm | Neovim's language servers, at the versions pinned in [`editor.yaml`](../home/.chezmoidata/editor.yaml); each registry checks its own package hashes, and the repository pins versions, not hashes |
-| GitHub, over SSH | Neovim's plugins and Treesitter parsers, cloned by Git |
+| GitHub | Neovim's plugins, cloned by Git: over HTTPS from the editor-tools script, over SSH from `:Lazy update`. The Treesitter parsers' sources, downloaded over HTTPS |
 | Claude Code's plugin marketplaces | The official plugins the settings enable; the dotfiles' own marketplace is local, in `~/.local/share/claude-plugins` |
 
 The repository downloads no binary itself and adds no Homebrew tap or other

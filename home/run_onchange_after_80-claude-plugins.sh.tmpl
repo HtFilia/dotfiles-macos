@@ -8,6 +8,10 @@
 # pyrefly-lsp {{ include "dot_local/share/claude-plugins/pyrefly-lsp/dot_claude-plugin/plugin.json" | sha256sum }}
 set -euo pipefail
 command -v claude >/dev/null 2>&1 || exit 0
+# The official marketplace is public, so it comes over HTTPS: the deployed Git
+# config sends github.com to SSH, and the first apply runs before the GitHub
+# key exists.
+export GIT_CONFIG_GLOBAL=/dev/null
 claude plugin marketplace add "$HOME/.local/share/claude-plugins" >/dev/null 2>&1 ||
   claude plugin marketplace update dotfiles >/dev/null
 for plugin in{{ range $name, $enabled := (includeTemplate "claude/plugins.json" . | fromJson).enabledPlugins }}{{ if $enabled }} {{ $name }}{{ end }}{{ end }}; do

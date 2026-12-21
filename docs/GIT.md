@@ -48,11 +48,12 @@ All GitHub traffic goes over SSH, fetches included:
 GitHub HTTPS URL, with the key chosen in [SSH](SSH.md). Private
 repositories then fetch with no HTTPS credential, and `gh`, logged in with
 `--git-protocol ssh`, clones over SSH too. `chezmoi init` clones this
-repository over HTTPS because it runs before the Git config is deployed;
-every later `chezmoi update` uses SSH, and so does anything else that
-clones from GitHub, Neovim's plugin manager included. Without the key, those
-fail: the [install](../README.md#install) creates it right after the first
-apply.
+repository over HTTPS because it runs before the Git config is deployed, and
+the install scripts that fetch public sources (Neovim's plugins and parsers,
+the Claude Code plugins) skip that config (`GIT_CONFIG_GLOBAL=/dev/null`), so
+the first apply needs no key. Every later `chezmoi update` uses SSH, and so
+does anything else that clones from GitHub, `:Lazy update` included: the
+[install](../README.md#install) creates the key right after the first apply.
 
 ## Internal aliases
 

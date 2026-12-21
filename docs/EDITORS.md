@@ -46,8 +46,9 @@ attached to a buffer.
 
 The same script builds the Treesitter parsers listed there with Homebrew's
 `tree-sitter-cli`, at the revisions the locked nvim-treesitter names.
-Neovim bundles the C, Lua, Markdown and Vim parsers. A failed build (no
-network, no key for GitHub) only warns, and the editor stays usable.
+Neovim bundles the C, Lua, Markdown and Vim parsers. The script fetches the
+plugins and parsers over HTTPS, so it needs no GitHub key. A failed build
+(no network, no compiler) only warns, and the editor stays usable.
 
 `tests/editor.sh --source`, part of `just check`, checks that Neovim reads
 the generated palette. Run without `--source` on an installed Mac, it also

@@ -109,6 +109,13 @@ check 'colorscheme is kiln-calm' yes "$(contains "$(cat home/dot_config/nvim/lua
 
 step 'Git and SSH'
 bash tests/git-ssh.sh
+# The deployed Git config sends github.com to SSH, and no GitHub key exists
+# during the first apply: the scripts that fetch public sources leave it out.
+for template in home/run_onchange_after_45-editor-tools.sh.tmpl home/run_onchange_after_80-claude-plugins.sh.tmpl; do
+  script="$(chezmoi --source "$root" execute-template --override-data "$mac_data" <"$template")"
+  check "${template#home/} fetches without the global Git config" yes \
+    "$(grep -qx 'export GIT_CONFIG_GLOBAL=/dev/null' <<<"$script" && echo yes || echo no)"
+done
 
 step 'Tool configs and local overrides'
 bash tests/local-merge.sh
