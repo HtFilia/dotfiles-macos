@@ -50,8 +50,15 @@ check 'no Claude workspace action' 0 "$(grep -c $'^action\tclaude_workspace$' "$
 check 'no Rex Tour action' 0 "$(grep -c $'^action\trex_tour$' "$log" || true)"
 
 # rex config check only loads the file it is given; the live config is untouched.
-report="$(rex config check "$root/$init" 2>&1)" || true
-check 'rex config check finds the file' yes "$([[ $report == *'exists: yes'* ]] && echo yes || echo no)"
-check 'rex config check reports no error' no "$(grep -qiE '^(error|errors)' <<<"$report" && echo yes || echo no)"
+# Rex is not installed by Homebrew, so without it the check is skipped.
+if command -v rex >/dev/null 2>&1; then
+  status=0
+  report="$(rex config check "$root/$init" 2>&1)" || status=$?
+  check 'rex config check exits 0 (exit 1 means an error)' 0 "$status"
+  check 'rex config check finds the file' yes "$([[ $report == *'exists: yes'* ]] && echo yes || echo no)"
+  check 'rex config check counts the same binds as the stub' "bindings: $binds" "$(grep -m1 '^bindings:' <<<"$report" || true)"
+else
+  echo 'skip  rex config check (rex not installed)'
+fi
 
 finish

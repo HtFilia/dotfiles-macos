@@ -166,7 +166,7 @@ bound_keys() {
   [[ -f $f ]] && { grep -oE -e "--bind '[^':]+" "$f" | sed "s/--bind '/fzf:/" || true; }
   f=home/dot_config/rex/init.lua
   [[ -f $f ]] && sed -nE 's/^ *(rex\.bind|p)\("([^"]+)", .*/rex:\2/p' "$f" |
-    sed -E 's/\[[A-Za-z0-9]+\]//g'
+    sed -E 's/\[[A-Z][A-Za-z]*[0-9]*\]//g'
   return 0
 }
 keys="$(bound_keys)"
