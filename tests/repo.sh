@@ -181,6 +181,25 @@ echo "ok - $(wc -l <<<"$keys" | tr -d ' ') bound keys"
 step 'Rex'
 bash tests/rex.sh
 
+step 'Claude Code'
+bash tests/claude-merge.sh
+bash tests/claude-hooks.sh
+bash tests/claude-statusline.sh
+for manifest in home/dot_local/share/claude-plugins/dot_claude-plugin/marketplace.json \
+  home/dot_local/share/claude-plugins/*/dot_claude-plugin/plugin.json; do
+  jq -e . "$manifest" >/dev/null
+  printf 'ok - %s is valid JSON\n' "$manifest"
+done
+claude_home="$(mktemp -d)"
+deploy "$claude_home" >/dev/null
+check 'the status line is deployed with its palette' yes \
+  "$([[ -x $claude_home/.claude/statusline.sh && -f $claude_home/.claude/statusline-palette.sh ]] && echo yes || echo no)"
+check 'the deployed status line runs' 'Opus 5.5' \
+  "$(HOME="$claude_home" bash "$claude_home/.claude/statusline.sh" <<<'{"model":{"display_name":"Opus 5.5"}}' | sed 's/\x1b\[[0-9;]*m//g' | head -n 1)"
+check 'the git gate is deployed executable' yes "$([[ -x $claude_home/.claude/hooks/git-gate.py ]] && echo yes || echo no)"
+check 'the dotfiles marketplace is deployed' yes "$([[ -f $claude_home/.local/share/claude-plugins/.claude-plugin/marketplace.json ]] && echo yes || echo no)"
+rm -rf "$claude_home"
+
 step 'The repository stands alone'
 # It is public: nothing names the private repositories around it, such as the
 # one that generates the palette files.

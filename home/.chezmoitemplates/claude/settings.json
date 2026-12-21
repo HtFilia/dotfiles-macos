@@ -1,0 +1,48 @@
+{
+  "outputStyle": "Concise",
+  "statusLine": {
+    "type": "command",
+    "command": "$HOME/.claude/statusline.sh",
+    "refreshInterval": 60
+  },
+  "permissions": {
+    "allow": [
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git branch --show-current)",
+      "Bash(git rev-parse *)",
+      "Bash(git remote -v)",
+      "Bash(rg *)",
+      "Bash(jq *)",
+      "Bash(eza *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(wc *)",
+      "Bash(dust *)",
+      "Bash(procs *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run watch *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr checks *)",
+      "Bash(chezmoi diff *)",
+      "Bash(chezmoi status *)",
+      "Bash(chezmoi managed *)"
+    ],
+    "ask": [
+      "Bash(rg *--pre*)",
+      "Bash(git * --output*)",
+      "Bash(git * --ext-diff*)",
+      "Bash(rm -rf *)"
+    ],
+    "deny": [
+      "Bash(sudo *)",
+      "Bash(pip install *)",
+      "Bash(pip3 install *)"
+    ]
+  }
+}

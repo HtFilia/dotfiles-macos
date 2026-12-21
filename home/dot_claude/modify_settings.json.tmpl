@@ -1,0 +1,14 @@
+#!/bin/sh
+# Merges the dotfiles' Claude Code settings with the ones Claude Code wrote
+# itself and ~/.claude/settings.machine.json (see claude/merge.js). A shell
+# wrapper: chezmoi names the script settings.json, which node would load as JSON.
+# The program comes on descriptor 3, not in $(...): macOS's /bin/sh, bash 3.2,
+# cannot parse a here-document with parentheses inside a command substitution.
+exec node /dev/fd/3 3<<'NODE'
+const managedTexts = [
+  {{ includeTemplate "claude/settings.json" . | toJson }},
+  {{ includeTemplate "claude/hooks-git.json" . | toJson }},
+  {{ includeTemplate "claude/plugins.json" . | toJson }},
+];
+{{ includeTemplate "claude/merge.js" . }}
+NODE
