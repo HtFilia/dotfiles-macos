@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The palette generator writes four files, all valid, and --check notices drift.
+# The palette generator writes seven files, all valid, and --check notices drift.
 set -euo pipefail
 # shellcheck source=lib.sh
 . "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -21,8 +21,11 @@ rex="$out/home/dot_config/rex/themes/Kiln Calm"
 lua="$out/home/dot_config/nvim/lua/palette.lua"
 delta="$out/home/dot_config/git/delta-palette"
 line="$out/home/dot_claude/statusline-palette.sh"
+btop="$out/home/dot_config/btop/themes/kiln-calm.theme"
+fastfetch="$out/home/dot_config/fastfetch/kiln-calm.jsonc"
+glow="$out/home/dot_config/glow/kiln-calm.json"
 
-for file in "$rex" "$lua" "$delta" "$line"; do
+for file in "$rex" "$lua" "$delta" "$line" "$btop" "$fastfetch"; do
   if [[ -f $file ]]; then
     first="$(head -n1 "$file")"
     check "${file#"$out"/} starts with the header" yes "$([[ $first == *"$header" ]] && echo yes || echo no)"
@@ -30,6 +33,12 @@ for file in "$rex" "$lua" "$delta" "$line"; do
     check "${file#"$out"/} exists" yes no
   fi
 done
+if [[ -f $glow ]]; then
+  comment="$(jq -r '._comment // empty' "$glow")"
+  check "${glow#"$out"/} carries the header" yes "$([[ $comment == *"$header" ]] && echo yes || echo no)"
+else
+  check "${glow#"$out"/} exists" yes no
+fi
 
 check 'Rex theme has 16 palette lines' 16 "$(grep -c '^palette = ' "$rex" || true)"
 for key in background foreground cursor-color cursor-text selection-background selection-foreground; do
@@ -50,6 +59,15 @@ shellcheck --shell=bash "$line" >/dev/null 2>&1 || status=$?
 check 'status line palette passes shellcheck' 0 "$status"
 names="$(grep -c -E "^(lavender|text|soft|muted|faint|empty|teal|green|sand|rose|red)='#[0-9A-F]{6}'$" "$line" || true)"
 check 'status line palette has 11 colours' 11 "$names"
+
+check 'btop theme defines main_fg' 1 "$(grep -c '^theme\[main_fg\]="#' "$btop" || true)"
+check 'btop theme leaves main_bg empty for terminal transparency' 1 "$(grep -c '^theme\[main_bg\]=""$' "$btop" || true)"
+status=0
+sed '1d' "$fastfetch" | jq -e '.modules | length > 0' >/dev/null 2>&1 || status=$?
+check 'fastfetch config is valid JSON after header line' 0 "$status"
+status=0
+jq -e '.document.color and .code_block.chroma' "$glow" >/dev/null 2>&1 || status=$?
+check 'glow style is valid JSON' 0 "$status"
 
 status=0
 uv run scripts/palette.py --check >/dev/null 2>&1 || status=$?

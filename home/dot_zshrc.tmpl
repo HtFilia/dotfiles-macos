@@ -276,6 +276,26 @@ fi
 command -v claude &>/dev/null && alias ai='claude' air='claude --resume'
 command -v tldr &>/dev/null && alias helpme='tldr'
 
+# Calm tech animated helpers and one-shot startup banner (skipped in Claude Code
+# shells, nested shells, or when DOTFILES_BANNER=0 in ~/.zshrc.settings).
+if [[ -z "${CLAUDECODE:-}" ]]; then
+  command -v cbonsai &>/dev/null && alias zen='cbonsai -l -i'
+  command -v lavat &>/dev/null && alias lava='lavat -c yellow -R 1 -s 2'
+  command -v pipes.sh &>/dev/null && alias pipes='pipes.sh -p 3 -t 1 -f 35'
+  banner() {
+    command -v fastfetch &>/dev/null || return 0
+    if command -v tte &>/dev/null; then
+      fastfetch --pipe false | tte --frame-rate 60 --existing-color-handling always "${1:-beams}"
+    else
+      fastfetch
+    fi
+  }
+  if [[ -z "${_DOTFILES_BANNER_SHOWN:-}" && "${DOTFILES_BANNER:-1}" == "1" && -t 1 && "${SHLVL:-1}" -eq 1 ]]; then
+    export _DOTFILES_BANNER_SHOWN=1
+    banner
+  fi
+fi
+
 
 # Final aliases, environment overrides and widgets for this machine.
 [[ -f "$HOME/.zshrc.local" ]] && source "$HOME/.zshrc.local"

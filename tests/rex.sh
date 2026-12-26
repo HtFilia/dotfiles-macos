@@ -48,6 +48,9 @@ check 'Claude never resumes with its permission checks off' yes \
   "$(grep -qxF $'set\tresume.trust.claude.flags.--dangerously-skip-permissions\tdrop' "$log" && echo yes || echo no)"
 check 'no Claude workspace action' 0 "$(grep -c $'^action\tclaude_workspace$' "$log" || true)"
 check 'no Rex Tour action' 0 "$(grep -c $'^action\trex_tour$' "$log" || true)"
+for act in open_btop open_yazi open_glow open_bonsai open_lavat open_cava open_pipes; do
+  check "action $act is registered" 1 "$(grep -c "^action"$'\t'"$act$" "$log" || true)"
+done
 
 # rex config check only loads the file it is given; the live config is untouched.
 # Rex is not installed by Homebrew, so without it the check is skipped.

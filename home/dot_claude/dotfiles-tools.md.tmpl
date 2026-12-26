@@ -21,8 +21,8 @@ file.
   pasted `ls` or `ll` output comes from eza, `cat` output from bat.
 - The commands are macOS's BSD ones: `sed -i` needs a suffix argument
   (`sed -i ''`), `date` has no `-d`, `stat` takes `-f`, not `-c`.
-- nvim, lazygit, htop, fzf, yazi, navi and gping are interactive; do not
-  start them from the Bash tool.
+- nvim, lazygit, htop, btop, fzf, yazi, navi, glow, cbonsai, lavat, cava,
+  pipes.sh and gping are interactive; do not start them from the Bash tool.
 - `sudo` is denied in Claude Code's settings; ask the user to run it.
 
 ## Search, files and data
@@ -180,6 +180,8 @@ This section is the reference for every alias and helper the managed
 | `brewup`, `brewi`, `brews`, `brewrm`, `brewinfo` | `brew update && brew upgrade`; `brew install`, `search`, `uninstall`, `info` |
 | `reload`, `zshconfig`, `nvimconfig`, `dotfiles` | `exec zsh`; edit `~/.zshrc`; edit `~/.config/nvim`; `chezmoi cd` |
 | `y` | yazi; quitting with `q` moves the shell to yazi's last directory, `Q` quits without moving |
+| `zen`, `lava`, `pipes` | calm ambient views: `cbonsai -l -i`, `lavat -c yellow -R 1 -s 2`, `pipes.sh -p 3 -t 1 -f 35` (not in Claude Code's shells) |
+| `banner [EFFECT]` | replay the `fastfetch` summary (animated with `tte` when installed; default `beams`; set `DOTFILES_BANNER=0` in `~/.zshrc.settings` to skip at startup) |
 | `Ctrl+G` | navi cheat sheets (`~/.local/share/navi/cheats/dotfiles`), or completes the command being typed |
 | `Tab` | fzf-tab: completion in fzf with previews; `<` and `>` switch groups |
 

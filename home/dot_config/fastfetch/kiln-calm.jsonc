@@ -1,0 +1,74 @@
+// Generated from palette/kiln-calm.toml; do not edit.
+{
+  "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+  "logo": {
+    "type": "small",
+    "color": {
+      "1": "38;2;245;174;57",
+      "2": "38;2;130;203;190",
+      "3": "38;2;191;169;219",
+      "4": "38;2;142;185;226",
+      "5": "38;2;148;194;153"
+    },
+    "padding": {
+      "top": 0,
+      "left": 1,
+      "right": 2
+    }
+  },
+  "display": {
+    "separator": " \u2502 ",
+    "color": {
+      "keys": "38;2;130;203;190",
+      "title": "38;2;245;174;57",
+      "output": "38;2;224;215;210",
+      "separator": "38;2;148;136;128"
+    },
+    "key": {
+      "width": 9
+    }
+  },
+  "modules": [
+    "title",
+    {
+      "type": "separator",
+      "string": "\u2500"
+    },
+    {
+      "type": "os",
+      "key": "os"
+    },
+    {
+      "type": "host",
+      "key": "host"
+    },
+    {
+      "type": "kernel",
+      "key": "kernel"
+    },
+    {
+      "type": "uptime",
+      "key": "uptime"
+    },
+    {
+      "type": "shell",
+      "key": "shell"
+    },
+    {
+      "type": "terminal",
+      "key": "term"
+    },
+    {
+      "type": "cpu",
+      "key": "cpu"
+    },
+    {
+      "type": "memory",
+      "key": "mem"
+    },
+    {
+      "type": "colors",
+      "symbol": "circle"
+    }
+  ]
+}

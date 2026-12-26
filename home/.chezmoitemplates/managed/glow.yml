@@ -1,0 +1,5 @@
+# glow: Markdown reader using the generated Kiln Calm style.
+style: "{{ joinPath .chezmoi.homeDir ".config/glow/kiln-calm.json" }}"
+mouse: true
+pager: true
+width: 90

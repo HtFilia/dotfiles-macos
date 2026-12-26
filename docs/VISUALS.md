@@ -23,6 +23,9 @@ Neovim uses and delta's four line backgrounds.
 | `home/dot_config/nvim/lua/palette.lua` | Neovim, through `mini.base16` |
 | `home/dot_config/git/delta-palette` | delta's added and removed line backgrounds |
 | `home/dot_claude/statusline-palette.sh` | Claude Code's status line |
+| `home/dot_config/btop/themes/kiln-calm.theme` | btop, with transparent terminal background |
+| `home/dot_config/fastfetch/kiln-calm.jsonc` | fastfetch, compact calm telemetry layout |
+| `home/dot_config/glow/kiln-calm.json` | glow, Markdown reader stylesheet |
 
 Each starts with `Generated from palette/kiln-calm.toml; do not edit.` and
 is never edited by hand. `just check` runs `uv run scripts/palette.py
@@ -94,8 +97,28 @@ The Brewfile installs Fira Code Nerd Font, JetBrains Mono and JetBrains Mono
 Nerd Font. `init.lua` sets no font: Rex uses the one chosen in its settings,
 and a Nerd Font there draws the icons of Starship, eza and yazi.
 
-## htop
+## htop and btop
 
 htop uses its built-in Black Night scheme, which takes the terminal's
 colours, with a 500 ms refresh. chezmoi deploys `htoprc` once and never
 overwrites it, so settings saved with F2 stay on the Mac.
+
+btop uses the generated `kiln-calm` theme with braille graphs and a
+transparent background so it inherits Rex's backdrop. chezmoi deploys
+`btop.conf` once and never overwrites it.
+
+## Animations
+
+Motion follows the same low-stimulus rule as the palette: smooth and calm
+rather than flashy.
+
+- **Neovim** (`home/dot_config/nvim/lua/plugins/animations.lua`):
+  `snacks.nvim` animates scrolling, indent guides and dim transitions, and
+  `smear-cursor.nvim` draws a smooth cursor trail inheriting the terminal's
+  amber cursor.
+- **Startup banner**: top-level interactive zsh shells run `fastfetch`
+  through `terminaltexteffects` (`tte`) once per session (skipped in nested
+  shells, in Claude Code, or when `DOTFILES_BANNER=0` is set in
+  `~/.zshrc.settings`).
+- **Ambient views**: Rex binds `cbonsai`, `lavat`, `cava` and `pipes.sh` to
+  single keys after the prefix; press `ctrl+a f` to float any of them.

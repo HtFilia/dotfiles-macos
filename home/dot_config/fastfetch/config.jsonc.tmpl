@@ -1,0 +1,1 @@
+{{- includeTemplate "local-merge" (dict "text" (include "dot_config/fastfetch/kiln-calm.jsonc") "local" (joinPath .chezmoi.homeDir ".config/fastfetch/config.local.jsonc") "format" "jsonc") -}}

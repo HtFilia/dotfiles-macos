@@ -49,6 +49,8 @@ the prefix twice, or the prefix then `a`, to send `ctrl+a` to the program
 | Command palette | `:` |
 | Go to anything | `g` |
 | Reload / edit `init.lua` | `r` / `e` |
+| Telemetry (`btop`) / files (`yazi`) / Markdown (`glow`) | `d` / `y` / `u` |
+| Ambient views: `cbonsai` / `lavat` / `cava` / `pipes.sh` | `t` / `w` / `i` / `Space` |
 
 ## Neovim
 

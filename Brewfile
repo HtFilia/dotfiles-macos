@@ -46,17 +46,27 @@ brew "shfmt"
 brew "gitleaks"
 brew "actionlint"
 
-# Terminal utilities: help pages, file manager and its previewers, monitoring.
+# Terminal utilities: help pages, file manager and its previewers, monitoring,
+# system summary, markdown rendering and calm animated views.
 brew "tealdeer"
 brew "navi"
 brew "yazi"
 brew "poppler"
 brew "ffmpeg"
+brew "chafa"
 brew "tree-sitter-cli"
 brew "procs"
 brew "gping"
 brew "hyperfine"
 brew "dust"
+brew "btop"
+brew "fastfetch"
+brew "glow"
+brew "gum"
+brew "cbonsai"
+brew "lavat"
+brew "cava"
+brew "pipes-sh"
 
 # Casks: the coding agent and the fonts the terminal uses.
 cask "claude-code"

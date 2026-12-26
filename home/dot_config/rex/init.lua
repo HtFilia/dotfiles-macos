@@ -135,6 +135,15 @@ p("g",        "pane.go_to")               -- go to anything
 p("r",        "client.config.reload")     -- reload this file
 p("e",        "edit_config")              -- edit this file
 
+-- Calm tech & animated tool views (press ctrl+a f afterwards to float any pane)
+p("d",     "open_btop")                   -- live telemetry (btop)
+p("y",     "open_yazi")                   -- file manager (yazi)
+p("u",     "open_glow")                   -- markdown reader (glow)
+p("t",     "open_bonsai")                 -- growing ASCII bonsai (cbonsai)
+p("w",     "open_lavat")                  -- slow amber lava lamp (lavat)
+p("i",     "open_cava")                   -- audio visualizer (cava)
+p("space", "open_pipes")                  -- slow geometric pipes (pipes.sh)
+
 ----------------------------------------------------------------------------
 -- 3. Custom actions (also in the command palette, and `rex do NAME`)
 ----------------------------------------------------------------------------
@@ -164,6 +173,83 @@ rex.action{
     -- server doesn't see EDITOR from .zshrc, hence the fallback.
     local editor = os.getenv("VISUAL") or os.getenv("EDITOR") or "nvim"
     return open_tab("init.lua", { editor, HOME .. "/.config/rex/init.lua" }, HOME .. "/.config/rex")
+  end,
+}
+
+rex.action{
+  name        = "open_btop",
+  title       = "System Telemetry (btop)",
+  description = "Opens btop in a new tab using the Kiln Calm theme.",
+  category    = "Tools",
+  keywords    = "btop cpu memory monitor telemetry",
+  run = function()
+    return open_tab("btop", { "btop" }, HOME)
+  end,
+}
+
+rex.action{
+  name        = "open_yazi",
+  title       = "File Manager (yazi)",
+  description = "Opens yazi in a new tab.",
+  category    = "Tools",
+  keywords    = "yazi files explorer preview",
+  run = function()
+    return open_tab("yazi", { "yazi" }, HOME)
+  end,
+}
+
+rex.action{
+  name        = "open_glow",
+  title       = "Markdown Reader (glow)",
+  description = "Opens glow in a new tab using the Kiln Calm style.",
+  category    = "Tools",
+  keywords    = "glow markdown docs reader",
+  run = function()
+    return open_tab("glow", { "glow", "-s", HOME .. "/.config/glow/kiln-calm.json" }, HOME)
+  end,
+}
+
+rex.action{
+  name        = "open_bonsai",
+  title       = "Calm Bonsai (cbonsai)",
+  description = "Opens a live growing ASCII bonsai tree in a new tab.",
+  category    = "Ambient",
+  keywords    = "cbonsai zen ambient animation",
+  run = function()
+    return open_tab("bonsai", { "cbonsai", "-l", "-i" }, HOME)
+  end,
+}
+
+rex.action{
+  name        = "open_lavat",
+  title       = "Lava Lamp (lavat)",
+  description = "Opens a slow amber metaball animation in a new tab.",
+  category    = "Ambient",
+  keywords    = "lavat ambient animation calm",
+  run = function()
+    return open_tab("lavat", { "lavat", "-c", "yellow", "-R", "1", "-s", "2" }, HOME)
+  end,
+}
+
+rex.action{
+  name        = "open_cava",
+  title       = "Audio Visualizer (cava)",
+  description = "Opens cava in a new tab.",
+  category    = "Ambient",
+  keywords    = "cava audio spectrum visualizer",
+  run = function()
+    return open_tab("cava", { "cava" }, HOME)
+  end,
+}
+
+rex.action{
+  name        = "open_pipes",
+  title       = "Animated Pipes (pipes.sh)",
+  description = "Opens slow geometric pipes in a new tab.",
+  category    = "Ambient",
+  keywords    = "pipes ambient screensaver animation",
+  run = function()
+    return open_tab("pipes", { "pipes.sh", "-p", "3", "-t", "1", "-f", "35" }, HOME)
   end,
 }
 

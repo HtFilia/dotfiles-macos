@@ -13,6 +13,7 @@ export XDG_CONFIG_HOME="$HOME/.config"
 export TEALDEER_CONFIG_DIR="$HOME/.config/tealdeer"
 export NAVI_CONFIG="$HOME/.config/navi/config.yaml"
 export NAVI_PATH="$HOME/.local/share/navi/cheats"
+export GLOW_STYLE="$HOME/.config/glow/kiln-calm.json"
 # Environment for every zsh on this machine, including non-interactive ones.
 [[ -f "$HOME/.zshenv.local" ]] && source "$HOME/.zshenv.local"
 # Login shells reorder PATH after this file; ~/.zprofile puts this one back.

@@ -1,0 +1,130 @@
+{
+  "_comment": "Generated from palette/kiln-calm.toml; do not edit.",
+  "document": {
+    "color": "#E0D7D2",
+    "margin": 2
+  },
+  "heading": {
+    "color": "#F5AE39",
+    "bold": true,
+    "block_suffix": "\n"
+  },
+  "h1": {
+    "prefix": "\u258c ",
+    "color": "#F5AE39",
+    "bold": true
+  },
+  "h2": {
+    "prefix": "\u2502 ",
+    "color": "#BFA9DB",
+    "bold": true
+  },
+  "h3": {
+    "prefix": "\u00b7 ",
+    "color": "#82CBBE",
+    "bold": true
+  },
+  "h4": {
+    "color": "#8EB9E2",
+    "bold": true
+  },
+  "h5": {
+    "color": "#94C299",
+    "bold": true
+  },
+  "h6": {
+    "color": "#948880",
+    "bold": true
+  },
+  "text": {
+    "color": "#E0D7D2"
+  },
+  "emph": {
+    "color": "#CDC099",
+    "italic": true
+  },
+  "strong": {
+    "color": "#F7F2EF",
+    "bold": true
+  },
+  "strikethrough": {
+    "crossed_out": true,
+    "color": "#948880"
+  },
+  "horizontal_rule": {
+    "color": "#2F2925",
+    "format": "\n\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n"
+  },
+  "block_quote": {
+    "indent": 1,
+    "indent_token": "\u2502 ",
+    "color": "#A39790"
+  },
+  "list": {
+    "level_indent": 2
+  },
+  "item": {
+    "block_prefix": "\u2022 "
+  },
+  "enumeration": {
+    "block_prefix": ". "
+  },
+  "task": {
+    "ticked": "[x] ",
+    "unticked": "[ ] "
+  },
+  "link": {
+    "color": "#8EB9E2",
+    "underline": true
+  },
+  "link_text": {
+    "color": "#82CBBE",
+    "bold": true
+  },
+  "code": {
+    "color": "#94C299",
+    "background_color": "#211C18",
+    "prefix": " ",
+    "suffix": " "
+  },
+  "code_block": {
+    "color": "#E0D7D2",
+    "background_color": "#211C18",
+    "margin": 2,
+    "chroma": {
+      "text": {
+        "color": "#E0D7D2"
+      },
+      "error": {
+        "color": "#EC775F"
+      },
+      "comment": {
+        "color": "#948880",
+        "italic": true
+      },
+      "keyword": {
+        "color": "#C3B2D8"
+      },
+      "name_function": {
+        "color": "#A2C2E0"
+      },
+      "literal_string": {
+        "color": "#A3C5A7"
+      },
+      "literal_number": {
+        "color": "#D6B298"
+      },
+      "operator": {
+        "color": "#94C7BD"
+      },
+      "punctuation": {
+        "color": "#A39790"
+      }
+    }
+  },
+  "table": {
+    "center_separator": "\u253c",
+    "column_separator": "\u2502",
+    "row_separator": "\u2500"
+  }
+}

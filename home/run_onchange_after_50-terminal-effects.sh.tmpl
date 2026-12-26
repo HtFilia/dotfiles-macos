@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Install terminaltexteffects (tte) via uv for animated startup banners.
+# Runs once per change to this script; Python packages stay managed by uv.
+set -euo pipefail
+PATH="$HOME/.local/bin:/opt/homebrew/bin:$PATH"
+uv tool install --quiet terminaltexteffects

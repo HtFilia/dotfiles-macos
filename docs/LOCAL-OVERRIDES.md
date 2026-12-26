@@ -42,6 +42,9 @@ There are three ways a local file takes effect:
 | navi | `~/.config/navi/config.local.yaml`; `NAVI_PATH` (set in `~/.zshenv`) replaces navi's default cheat directory, so cheats from `navi repo add` do not show: add directories with `export NAVI_PATH="$NAVI_PATH:DIR"` in `~/.zshenv.local` (`:` separates paths) | Merged on apply; `NAVI_PATH` read by the tool |
 | tealdeer | `~/.config/tealdeer/config.local.toml` | Merged on apply |
 | htop | `~/.config/htop/htoprc` itself | The machine's own file: deployed once |
+| btop | `~/.config/btop/btop.conf` itself; theme under `~/.config/btop/themes/kiln-calm.theme` is generated from the palette | The machine's own file: deployed once |
+| fastfetch | `~/.config/fastfetch/config.local.jsonc` | Merged on apply on top of the generated `kiln-calm.jsonc` |
+| glow | `~/.config/glow/glow.local.yml`; style `~/.config/glow/kiln-calm.json` is generated from the palette | Merged on apply |
 | Claude Code | `~/.claude/settings.machine.json` (Claude Code owns `settings.local.json`); `~/.claude/push-allowed`, the `OWNER/REPO` globs the git gate lets a push through (without it, every push asks); `~/.claude/CLAUDE.md` is the machine's own file | Merged on apply: its keys win, its lists are added to the dotfiles' lists, and keys Claude Code writes itself stay. A list the dotfiles set (a permission rule list, a hook event's list) is replaced on apply, so a rule Claude Code adds there is dropped: put machine additions in `settings.machine.json` |
 
 `tests/overrides.sh` checks the rows on the deployed machine (`--files` runs

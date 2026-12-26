@@ -17,11 +17,12 @@ for name in \
   neovim starship lazygit fzf ripgrep fd bat eza zoxide git-delta difftastic jq yq just htop \
   uv rustup node go cmake ninja llvm luajit \
   shellcheck shfmt gitleaks actionlint \
-  tealdeer navi yazi poppler ffmpeg tree-sitter-cli procs gping hyperfine dust \
+  tealdeer navi yazi poppler ffmpeg chafa tree-sitter-cli procs gping hyperfine dust \
+  btop fastfetch glow gum cbonsai lavat cava pipes-sh \
   claude-code font-fira-code-nerd-font font-jetbrains-mono font-jetbrains-mono-nerd-font; do
   check "lists $name" yes "$(has "$name")"
 done
-for name in tldr node@24 rust tmux kitty podman fastfetch atuin direnv; do
+for name in tldr node@24 rust tmux kitty podman atuin direnv; do
   check "does not list $name" no "$(has "$name")"
 done
 

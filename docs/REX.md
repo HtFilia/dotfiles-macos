@@ -26,6 +26,10 @@ Rex resumes the programs of a session after a restart. `init.lua` lets it
 resume Claude Code, but never with `--dangerously-skip-permissions`: that
 flag is dropped.
 
+Custom actions also launch `btop`, `yazi`, `glow`, `cbonsai`, `lavat`, `cava`
+and `pipes.sh` in a new tab (`ctrl+a` then `d`, `y`, `u`, `t`, `w`, `i` or
+`Space`); press `ctrl+a f` afterwards to float any pane over the layout.
+
 These are app settings that `init.lua` cannot set, made once by hand
 ([install](../README.md#install)):
 
